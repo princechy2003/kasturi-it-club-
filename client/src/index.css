@@ -1,0 +1,553 @@
+:root {
+  --teal-900: #063a3a;
+  --teal-800: #0a4f4f;
+  --teal-700: #0f6666;
+  --teal-600: #147a7a;
+  --teal-500: #1a9494;
+  --teal-400: #2bb3ac;
+  --teal-100: #e3f6f4;
+  --blue-700: #1b4f9c;
+  --blue-500: #2f6fd6;
+  --blue-100: #e8f0fd;
+  --purple: #b370c9;
+  --red: #d9432c;
+  --gold: #e0972a;
+  --ink-900: #12201f;
+  --ink-700: #3a4a49;
+  --ink-500: #64756f;
+  --ink-300: #9fb0aa;
+  --line: #e2e9e7;
+  --bg: #f5f8f7;
+  --card: #ffffff;
+  --danger: #c8452e;
+  --danger-bg: #fdecea;
+  --success: #1a8a4a;
+  --success-bg: #e7f7ee;
+  --warn: #a06a10;
+  --warn-bg: #fdf3e0;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(18, 32, 31, 0.06), 0 4px 16px rgba(18, 32, 31, 0.06);
+  /* Club brand color. Defaults to the built-in teal, but can be
+     overridden at runtime from Admin → Club Settings → Primary Color
+     (see App.jsx, which fetches /api/settings/public and sets these
+     two custom properties on <html>). Keeping it to two variables
+     (a color + a darker shade for the gradient/hover state) instead of
+     rewriting every teal-* variable keeps this predictable regardless
+     of what hex an admin enters. */
+  --brand: var(--teal-600);
+  --brand-dark: var(--teal-800);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  overflow-x: hidden; /* guards against any one wide element forcing the whole page to scroll sideways on a phone */
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  /* 16px is the line iOS Safari uses to decide whether to auto-zoom a
+     field on focus. Anything smaller and every login/registration/edit
+     form on a phone "jumps" and zooms in the moment you tap a field —
+     this single rule is most of what makes a form feel broken on
+     mobile, so it's set globally rather than per-page. */
+  font-size: 16px;
+}
+
+a { color: inherit; }
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+  color: #fff;
+  padding: 14px 16px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+
+.app-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.app-header .brand-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  /* Solid, near-opaque white — not a translucent tint of the header
+     color. The logo artwork is dark teal on a transparent background,
+     so a translucent badge (its old rgba(255,255,255,0.18) value) let
+     the header's own teal show through underneath it and the logo
+     effectively vanished into the header, especially once the header
+     color became admin-configurable (see --brand above) and could be
+     any hex an admin picks. A solid light backing keeps the logo
+     visible no matter what color the header ends up being. */
+  background: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  overflow: hidden;
+  padding: 4px;
+}
+
+.header-btn {
+  background: rgba(255,255,255,0.14);
+  border: none;
+  color: #fff;
+  border-radius: 999px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+.header-btn:hover { background: rgba(255,255,255,0.24); }
+
+.app-main {
+  flex: 1;
+  padding: 16px 16px 88px;
+}
+
+.app-bottom-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 4px calc(env(safe-area-inset-bottom, 0px) + 6px);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink-500);
+  text-decoration: none;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  flex: 1;
+  text-align: center;
+}
+.nav-item.active { color: var(--teal-700); background: var(--teal-100); }
+.nav-item .nav-icon { font-size: 18px; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.card h3 { margin: 0 0 10px; font-size: 15px; color: var(--ink-900); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 10px;
+  text-align: center;
+}
+.stat-card .stat-value { font-size: 20px; font-weight: 700; color: var(--teal-700); }
+.stat-card .stat-label { font-size: 11px; color: var(--ink-500); margin-top: 2px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 18px;
+  min-height: 44px; /* Apple/Android's recommended minimum comfortable tap target */
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: transform 0.05s ease, opacity 0.15s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+.btn-secondary { background: var(--teal-100); color: var(--teal-800); }
+.btn-outline { background: transparent; color: var(--teal-700); border: 1px solid var(--teal-500); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 7px 12px; font-size: 13px; min-height: 34px; }
+
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-700);
+  margin-bottom: 6px;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-900);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--teal-500);
+  box-shadow: 0 0 0 3px var(--teal-100);
+}
+.field-hint { font-size: 12px; color: var(--ink-500); margin-top: 4px; }
+
+.alert {
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+.alert-error { background: var(--danger-bg); color: var(--danger); }
+.alert-success { background: var(--success-bg); color: var(--success); }
+.alert-warn { background: var(--warn-bg); color: var(--warn); }
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.pill-open { background: var(--success-bg); color: var(--success); }
+.pill-closed { background: #eee; color: var(--ink-500); }
+.pill-voted { background: var(--blue-100); color: var(--blue-700); }
+.pill-pending { background: var(--warn-bg); color: var(--warn); }
+.pill-lapsed { background: var(--danger-bg); color: var(--danger); }
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list-row:last-child { border-bottom: none; }
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--teal-100);
+  color: var(--teal-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.page-title { font-size: 19px; font-weight: 700; margin: 4px 0 14px; }
+.section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-500); margin: 18px 0 8px; }
+
+.empty-state { text-align: center; padding: 28px 12px; color: var(--ink-500); font-size: 14px; }
+
+.candidate-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.candidate-option.selected { border-color: var(--teal-500); background: var(--teal-100); }
+.candidate-option input { width: 18px; height: 18px; accent-color: var(--teal-600); }
+
+.top-links {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+}
+.top-links a {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teal-700);
+  background: var(--teal-100);
+  padding: 8px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.auth-wrap {
+  min-height: 100%;
+  min-height: 100dvh; /* accounts for mobile browser toolbars showing/hiding */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
+  background: linear-gradient(160deg, var(--brand-dark), var(--brand));
+  /* Lets the page scroll instead of clipping the form when the on-screen
+     keyboard shrinks the visible viewport on a phone — without this, the
+     submit button on a long form (or even Login, on a small/landscape
+     phone) can become unreachable. */
+  overflow-y: auto;
+}
+.auth-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 50px rgba(6, 58, 58, 0.3);
+  margin: auto; /* keeps it centered while still letting .auth-wrap scroll */
+}
+.auth-card .brand-badge-lg {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--teal-100); color: var(--teal-700);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 14px;
+  overflow: hidden; padding: 6px;
+}
+.auth-card h1 { font-size: 21px; margin: 0 0 4px; }
+.auth-card p.sub { color: var(--ink-500); font-size: 13.5px; margin: 0 0 20px; }
+.auth-switch { text-align: center; font-size: 13.5px; color: var(--ink-500); margin-top: 16px; }
+.auth-switch a { color: var(--teal-700); font-weight: 600; text-decoration: none; }
+
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--teal-100);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal-500), var(--teal-700));
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.spinner {
+  width: 22px; height: 22px;
+  border: 3px solid var(--teal-100);
+  border-top-color: var(--teal-600);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.center-loading { display: flex; align-items: center; justify-content: center; padding: 40px; }
+
+.drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(6,32,31,0.4); z-index: 30;
+}
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 82%; max-width: 320px;
+  background: #fff; z-index: 31; padding: 18px; overflow-y: auto;
+  padding-top: calc(18px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: -8px 0 24px rgba(0,0,0,0.15);
+}
+.drawer h2 { font-size: 16px; margin: 4px 0 14px; }
+.drawer-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 8px; border-radius: 10px; text-decoration: none; color: var(--ink-900);
+  font-size: 14px; font-weight: 500;
+}
+.drawer-link:hover { background: var(--teal-100); }
+.drawer-section { font-size: 11px; text-transform: uppercase; color: var(--ink-500); font-weight: 700; margin: 14px 0 4px 8px; letter-spacing: 0.04em; }
+
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.muted { color: var(--ink-500); font-size: 13px; }
+.mt-0 { margin-top: 0; }
+
+@media (min-width: 560px) {
+  .app-main { padding: 20px 24px 96px; }
+}
+
+/* ---- Admin ---- */
+.admin-sidebar {
+  display: none;
+}
+@media (min-width: 860px) {
+  .admin-sidebar {
+    display: block;
+    width: 220px;
+    flex-shrink: 0;
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 16px 10px;
+    position: sticky;
+    top: 61px;
+    height: calc(100vh - 61px);
+    overflow-y: auto;
+  }
+}
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--ink-900);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.admin-nav-link:hover { background: var(--teal-100); }
+.admin-nav-link.active { background: var(--brand); color: #fff; }
+
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 2px solid var(--line);
+  color: var(--ink-500);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.data-table tr:hover td { background: #fafcfb; }
+.table-wrap { overflow-x: auto; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(6,32,31,0.45); z-index: 40;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.modal {
+  background: #fff; border-radius: 16px; padding: 20px;
+  width: 100%; max-width: 480px; max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal h2 { margin: 0 0 14px; font-size: 17px; }
+
+.tab-bar { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; }
+.tab-btn {
+  padding: 8px 14px; border-radius: 999px; border: none; background: var(--teal-100);
+  color: var(--teal-800); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.tab-btn.active { background: var(--brand); color: #fff; }
+
+.icon-btn {
+  background: none; border: none; cursor: pointer; font-size: 16px; padding: 8px 10px; border-radius: 8px;
+  min-width: 38px; min-height: 38px;
+}
+.icon-btn:hover { background: var(--teal-100); }
+
+.admin-badge-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(255,255,255,0.2);
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+
+.finance-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.finance-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.finance-card .fc-label { font-size: 12px; color: var(--ink-500); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.finance-card .fc-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+.finance-card.income .fc-value { color: var(--success); }
+.finance-card.expense .fc-value { color: var(--danger); }
+.finance-card.balance .fc-value { color: var(--teal-700); }
+
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-row .bar-label { width: 110px; font-size: 12.5px; color: var(--ink-700); flex-shrink: 0; }
+.bar-track { flex: 1; height: 10px; background: var(--teal-100); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); border-radius: 999px; }
+.bar-row .bar-value { width: 70px; text-align: right; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+
+.nav-dot {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 1.5px solid #fff;
+}
