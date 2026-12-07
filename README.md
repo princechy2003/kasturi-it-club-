@@ -4,7 +4,7 @@ This is a full rewrite of the club's earlier PHP-based system as a React
 single-page app, backed by a new Node.js + Express API — covering both the
 member portal **and** a full in-app admin panel. It is not, and never was, a
 standalone "voting" app — elections are one module among many (membership,
-events, tasks, teams, fees, chat, and more).
+events, tasks, teams, fees, and more).
 
 The database schema is **unchanged in spirit** from the original PHP app
 (same core identity/election/event tables), so switching over doesn't
@@ -24,7 +24,7 @@ kasturi-it-club-platform/
 
 The database schema lives entirely in **`database/sql.sql`** — one file,
 covering everything the platform uses (identity, elections, events, tasks,
-fees, teams, chat, RBAC/audit, membership tracking, and more). It used to be
+fees, teams, RBAC/audit, membership tracking, and more). It used to be
 spread across a base file plus seven separate `database/migrations/phaseN_*.sql`
 files; those have all been folded into `sql.sql` (2026-09-01) since every
 environment, including production, had already applied them. See
@@ -99,7 +99,7 @@ for the full rollout checklist. Summary:
 database first, same as always). Adds temporary *project teams* (e.g. a
 Hackathon Organizing Team) alongside your existing permanent sub-groups —
 team creation, leader/assistant leader, roster, start/end dates,
-team-scoped tasks, team chat, and a report view. See `docs/MIGRATION.md`
+  team-scoped tasks, and a report view. See `docs/MIGRATION.md`
 for what's deferred (a full "Projects" entity — milestones/progress
 tracking — is priority SHOULD in the plan, not MUST, so it's left for a
 follow-up pass).
@@ -313,19 +313,11 @@ five officer roles.
   schedule per subgroup, editable by that group's leader/assistant leader
   directly from the member-side Subgroup page (not just admin). The Officer
   Hub also has a **Core Team meeting** link/schedule (set in Club Settings),
-  visible to all officers in the Core Team chat channel.
-- **Chat** — a proper list-first interface (Channels / Direct Messages /
-  Groups), not a chat that jumps straight into a conversation. Three kinds:
-  - **Channels**: one per subgroup (members + that group's leaders), and a
-    **Core Team** channel for officers/admin/group leaders.
-  - **Direct messages**: any active member can message any other active
-    member one-on-one — tap "New" → "Message Someone".
-  - **Custom groups**: any member can create a named group chat with
-    whoever they pick — tap "New" → "Create Group".
-  This is **polling-based** (the client re-fetches every ~4s), not a
-  websocket — simple and reliable, but not instant like a true real-time
-  chat. Unread counts show as badges on the Chat nav icon and per
-  conversation row.
+  visible to all officers on the Officer Hub.
+- **Chat — not in this build.** There is no chat module in this repository
+  (no `routes/chat.js`, no `pages/Chat.jsx`, no `chat_*` tables), so the app
+  makes no claim to one. Community and group channels are planned for after
+  launch; see `docs/STATUS.md` for the module's status.
 - **Polls** (`/polls`) — lightweight, non-anonymous quick polls, distinct
   from the formal anonymous Elections system. Club-wide polls are
   leadership-only to create; subgroup polls can be created by that group's
@@ -335,9 +327,9 @@ five officer roles.
   Register page requires scrolling to the bottom and checking "I agree"
   before the form can submit. Each user's agreed version + timestamp is
   recorded on their account.
-- **In-app notifications** — unread badges for Chat and Announcements,
-  computed from lightweight read-state tracking (no heavy notification
-  fan-out table). This is **in-app only** — see the Capacitor section below
+- **In-app notifications** — an unread badge for Announcements, computed
+  from lightweight read-state tracking (no heavy notification fan-out
+  table). This is **in-app only** — see the Capacitor section below
   for what it would take to get real device push notifications.
 
 ---
@@ -345,8 +337,8 @@ five officer roles.
 ## 6. Turning this into an Android APK (Capacitor)
 
 The client already has Capacitor wired in (`capacitor.config.js`,
-`@capacitor/core`, `@capacitor/filesystem`, `@capacitor/push-notifications`,
-`@capacitor/local-notifications`), plus `src/native/permissions.js`, which
+`@capacitor/core`, `@capacitor/filesystem`, `@capacitor/local-notifications`),
+plus `src/native/permissions.js`, which
 requests the storage and notification permissions the app needs — but only
 when actually running inside the Capacitor Android shell (it's a complete
 no-op in the browser).
@@ -370,11 +362,12 @@ localhost.
 correctly on first launch, and `notifyLocal()` in `src/native/permissions.js`
 can fire genuine on-device notifications immediately, no extra setup.
 
-**What's still a follow-up:** true *remote* push — so a chat message from
-another member shows up in the notification tray even when the app is
-closed — needs a Firebase Cloud Messaging project wired up and a small
-server-side piece to call it when a new chat message or announcement is
-posted. That's real infrastructure work (a Firebase project + service
+**What's still a follow-up:** true *remote* push — so an announcement
+posted by an officer shows up in the notification tray even when the app is
+closed — needs the `@capacitor/push-notifications` plugin re-added (it was
+removed on 2026-12-07 because nothing was wired to it), a Firebase Cloud
+Messaging project, and a small server-side piece to call it when a new
+announcement is posted. That's real infrastructure work (a Firebase project + service
 account credentials) that couldn't be completed inside this development
 environment; everything else here is functional as shipped.
 

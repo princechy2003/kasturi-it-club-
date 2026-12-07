@@ -37,7 +37,7 @@ server/src/
   routes/
     auth.js, dashboard.js, elections.js, events.js, kitc.js, tasks.js,
     fees.js, announcements.js, surveys.js, evaluate.js, letters.js,
-    conduct.js, chat.js, polls.js, notifications.js
+    conduct.js, polls.js, notifications.js
     admin/    18 admin-only routers (members, elections, events, fees, …)
     officer/  4 officer-scoped routers (treasury, minutes, registration-fees, directory)
 

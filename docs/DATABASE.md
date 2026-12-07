@@ -50,8 +50,12 @@ forward (their own file there until merged the same way).
 `fee_types`, `member_fees`, `club_expenses`
 
 ### Communication
-`announcements`, `suggestions`, `chat_groups`, `chat_group_members`,
-`chat_messages`, `chat_read_state`, `polls`, `poll_votes`
+`announcements`, `suggestions`, `polls`, `poll_votes`
+
+> **Correction (2026-12-07):** earlier versions of this inventory listed
+> `chat_groups`, `chat_group_members`, `chat_messages` and `chat_read_state`.
+> Those tables are **not** in `database/sql.sql` and no chat module exists in
+> the repository. See `docs/STATUS.md`.
 
 ### Surveys
 `surveys`, `survey_questions`, `survey_responses`, `survey_answers`

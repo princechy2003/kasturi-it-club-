@@ -1,0 +1,119 @@
+# STATUS.md — what is actually in this build
+
+Single source of truth for module status. If any other document disagrees
+with this table, **this table wins** — the phase documents in `docs/` are
+historical build records, not current descriptions.
+
+Last verified: **2026-12-07**, against commit `2f52bf0` (tag `baseline-2026-12`).
+
+**Status values**
+
+| Value | Meaning |
+|---|---|
+| **LIVE** | Reachable in the UI, wired to a mounted API route. |
+| **HIDDEN** | Code and data exist, but the UI is switched off behind a flag. |
+| **DEFERRED** | Not built; planned for a later phase. No code, no tables. |
+| **MISSING** | Documented elsewhere as existing, but absent from this repository. |
+
+> **HIDDEN is currently used by nothing.** No feature flag exists yet; the
+> "Scheduled" column is the Phase 3 plan, not the present state. Do not
+> mark something HIDDEN until its UI is actually off.
+
+---
+
+## Member-facing modules
+
+| Module | Route | Status | Notes |
+|---|---|---|---|
+| Login / logout / session | `/login` | LIVE | JWT in httpOnly cookie; 5-attempt lockout |
+| Registration + approval | `/register` | LIVE | Creates pending user + registration fee |
+| Forgot / reset password | `/forgot-password` | LIVE | Emails only if `SMTP_*` set, otherwise logs to console |
+| Dashboard | `/` | LIVE | |
+| Elections — browse, vote, candidacy | `/elections` | LIVE | Anonymous ballots — never add a voter column |
+| Evaluations (teacher/principal scoring) | `/evaluate` | LIVE | Scheduled to hide in Phase 3 |
+| Events — RSVP, waitlist, QR check-in, feedback | `/events` | LIVE | Strongest existing module |
+| Points | `/points` | LIVE | |
+| Rank / progress | `/rank` | LIVE | |
+| Badges | `/badges` | LIVE | |
+| Skills | `/skills` | LIVE | Visible only to the member who owns them |
+| Subgroup roster + meeting link | `/subgroup` | LIVE | Permanent org unit |
+| Teams (temporary project teams) | `/teams` | LIVE | Second org model — scheduled to hide in Phase 3 |
+| Tasks | `/tasks` | LIVE | |
+| Membership (types, renewals, grace) | `/membership` | LIVE | Status only refreshes when an admin clicks "Recalculate" |
+| Fees ledger (member view) | `/fees` | LIVE | |
+| My profile / change password | `/profile` | LIVE | |
+| Announcements | `/announcements` | LIVE | |
+| Suggestions box | `/suggestions` | LIVE | Private inbox; member never sees a reply |
+| Surveys | `/surveys` | LIVE | |
+| Polls | `/polls` | LIVE | Buried in the drawer menu |
+| Notifications | `/notifications/summary` | LIVE | **Partial** — announcements unread count only, polled every 20s |
+| Letters (draft / finalise) | `/letters` | LIVE | Scheduled to hide in Phase 3 |
+| Officer signatures | `/signatures` | LIVE | Scheduled to hide in Phase 3 |
+| **Chat** | — | **MISSING** | No route, no page, no tables. Removed from scope 2026-12-07; community and group channels are planned for after launch |
+
+## Staff modules (`/admin`)
+
+| Module | Route | Status | Notes |
+|---|---|---|---|
+| Dashboard | `/admin` | LIVE | |
+| Members | `/admin/members` | LIVE | Admin only (Secretary read-only) |
+| Membership admin | `/admin/membership` | LIVE | |
+| Subgroups | `/admin/subgroups` | LIVE | |
+| Teams admin | `/teams` (member UI) | LIVE | No dedicated admin screen |
+| Elections | `/admin/elections` | LIVE | |
+| Evaluations | `/admin/evaluations` | LIVE | Scheduled to hide in Phase 3 |
+| Events | `/admin/events` | LIVE | Categories, approval, report modal |
+| Announcements | `/admin/announcements` | LIVE | |
+| Suggestions inbox | `/admin/suggestions` | LIVE | |
+| Points / Ranks / Badges / Skills | `/admin/*` | LIVE | Four screens for one question — merge planned |
+| Fees | `/admin/fees` | LIVE | |
+| Registration fees (custody chain) | `/admin/registration-fees` | LIVE | Auto-activates member on `paid`/`waived` |
+| Treasury (expenses) | `/admin/treasury` | LIVE | |
+| Meeting minutes | `/admin/minutes` | LIVE | |
+| Surveys | `/admin/surveys` | LIVE | |
+| Officers + co-leaders + Acting President | `/admin/officers` | LIVE | Delegation engine scheduled to hide in Phase 3 |
+| Profile lists | `/admin/profile-options` | LIVE | Setup-time config; scheduled to hide |
+| Club settings | `/admin/settings` | LIVE | |
+| Audit logs (viewer) | `/admin/audit-logs` | LIVE | Logging is **LIVE**; viewer scheduled to hide in Phase 3 |
+
+## Platform / infrastructure
+
+| Item | Status | Notes |
+|---|---|---|
+| Permission layer (`requirePermission`) | **DEFERRED** | Tables + middleware exist, but no route uses them; all routes use `requireRole` |
+| Migration ledger (`schema_migrations`) | **DEFERRED** | Schema applied by hand; phases 16–18 not yet merged into `sql.sql` |
+| Automated tests | **DEFERRED** | None exist |
+| CI (lint + test on push) | **DEFERRED** | None exists |
+| `.env.example` | LIVE | Added 2026-12-07 |
+| Root `.gitignore` | LIVE | Added 2026-12-07 |
+| Remote push notifications | **DEFERRED** | `@capacitor/push-notifications` removed 2026-12-07 (never wired to a server); re-add the plugin together with a server-side sender |
+| Android APK build | **DEFERRED** | Capacitor configured; no `android/` project generated |
+| Activity feed | **DEFERRED** | Phase 4 |
+| Notification feed (tappable inbox) | **DEFERRED** | Phase 4 — today it is one unread number |
+| Projects / milestones | **DEFERRED** | Explicitly deferred out of Phase 3 |
+| Chat — community + group channels | **DEFERRED** | Post-launch; see decision note below |
+
+---
+
+## Decisions recorded
+
+**2026-12-07 — Chat removed from scope.** The module was documented in
+`README.md` and `docs/MIGRATION.md` but never existed in the repository.
+All claims have been removed. Chat returns after launch, scoped to a
+**community channel** and **group channels** — not DMs, not custom groups,
+not websockets, for the first version.
+
+**2026-12-07 — Dead dependencies removed.** `axios` (the client uses the
+`fetch` wrapper in `client/src/api/client.js`; axios was imported nowhere)
+and `@capacitor/push-notifications` (remote push was never wired to a
+server, so it only asked for a permission it could not use). Local
+notifications remain.
+
+---
+
+## How to keep this file honest
+
+Update the relevant row in the same pull request that changes a module. A
+module moves to **LIVE** only when it is reachable in the UI *and* its API
+route is mounted in `server/src/app.js`. A module is **HIDDEN** only when a
+flag actually turns its UI off.

@@ -36,9 +36,12 @@ responses are JSON; errors are `{ error: "message" }` with a 4xx/5xx status.
 | `evaluate.js` | `/api/evaluate` | teacher/principal scoring flow (`requireEvaluator`) |
 | `letters.js` | `/api/letters` | Secretary/President/Admin letter drafting/signing |
 | `conduct.js` | `/api/conduct` | code of conduct text (GET public, PUT admin/president) |
-| `chat.js` | `/api/chat` | channels, DMs, groups, polling-based messages |
 | `polls.js` | `/api/polls` | lightweight non-anonymous polls |
-| `notifications.js` | `/api/notifications` | unread-count summary |
+| `notifications.js` | `/api/notifications` | unread-count summary (announcements only) |
+
+**No chat API exists.** An `/api/chat` router was described in earlier
+versions of this document; there is no `routes/chat.js` and nothing is
+mounted at `/api/chat`. See `docs/STATUS.md`.
 
 ## Admin — `/api/admin/*` (staff-role-gated per router)
 

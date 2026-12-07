@@ -1,5 +1,15 @@
 # MIGRATION.md — Phase 0 → Phase 1
 
+> **Reality check (added 2026-12-07).** This document is a *historical build
+> log*, not a description of the current repository. Three claims below do
+> not match the code: the **chat module never existed here** (no
+> `routes/chat.js`, no `pages/Chat.jsx`, no `chat_*` tables), phases 16–18 are
+> **not merged** into `database/sql.sql`, and the "verified" statements
+> describe manual MariaDB imports, not an automated test suite (there is
+> none). For the current state of every module, read **`docs/STATUS.md`**.
+> Chat has been removed from scope; community and group channels are planned
+> for after launch.
+
 ## Phase 0 — Backup & System Audit (this round)
 
 Status: **complete for this engagement.**
@@ -12,7 +22,7 @@ Status: **complete for this engagement.**
 - [x] Documented existing database → `docs/DATABASE.md`
 - [x] Identified election tables & isolation boundary → `docs/ELECTION_ARCHITECTURE.md`
 - [x] Identified member/admin tables → see `DATABASE.md` table inventory
-- [x] Identified existing Club OS tables (fees, chat, minutes, treasury,
+- [x] Identified existing Club OS tables (fees, minutes, treasury,
       officer delegation, code of conduct) → already present from prior
       phase8/10/12/13 migrations, catalogued in `DATABASE.md`
 - [x] Identified cross-module dependencies (see "Notable design
@@ -206,11 +216,12 @@ Nothing about subgroups changed.
 - New: `utils/teams.js` (role/authorization helpers, report stats),
   `routes/teams.js` (create/edit teams, roster management,
   team-scoped task assignment, team detail + report in one call).
-- Modified: `app.js` (mounts `/api/teams`), `routes/chat.js` (adds a
-  `team:<id>` channel type alongside the existing `subgroup:<id>`/
-  `core`/`group:<id>`/`dm:` channels, and lists a member's teams in
-  `GET /chat/channels`), `middleware/auth.js` (re-exports
-  `attachPermissions` alongside `requirePermission`).
+- Modified: `app.js` (mounts `/api/teams`), `middleware/auth.js`
+  (re-exports `attachPermissions` alongside `requirePermission`).
+- **Not done (corrected 2026-12-07):** this phase described modifying
+  `routes/chat.js` to add a `team:<id>` channel. No chat module exists in
+  this repository, so no such change was ever present here. See
+  `docs/STATUS.md`.
 - Team-scoped tasks are deliberately **not** routed through the
   existing `routes/tasks.js` assignment flow (which is keyed off
   subgroup leadership) — a team leader can be a plain `member` with no
@@ -223,11 +234,12 @@ Nothing about subgroups changed.
 ### Frontend (`client/`)
 - New pages: `pages/Teams.jsx` (list your teams, create a new one),
   `pages/TeamDetail.jsx` (overview/report stats, roster management,
-  team-scoped task list and assignment, a "Team Chat" button).
+  team-scoped task list and assignment).
 - Modified: `App.jsx` (new routes), `layout/Layout.jsx` ("Teams"
-  drawer link), `pages/Chat.jsx` (reads a `?channel=` query param so
-  other pages — like the new "Team Chat" button — can deep-link
-  straight into a conversation instead of always landing on the list).
+  drawer link).
+- **Not done (corrected 2026-12-07):** the "Team Chat" button and the
+  `pages/Chat.jsx` deep-link handling described here do not exist in this
+  repository. Chat is out of scope for now — see `docs/STATUS.md`.
 
 ### Verified
 

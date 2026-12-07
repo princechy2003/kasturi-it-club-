@@ -8,16 +8,13 @@ import { Capacitor } from '@capacitor/core';
  * Two permissions are requested, matching what the app actually needs:
  *  - Filesystem: required so downloaded documents (letters, PDFs, exported
  *    files) can be saved to the device's Downloads/Documents area.
- *  - Push/local notifications: required so announcement alerts can
- *    reach the device notification tray.
+ *  - Local notifications: required so on-device alerts (a reminder this app
+ *    schedules itself) can reach the device notification tray.
  *
- * NOTE: this wires up the *permission prompts* and local-notification
- * delivery. Real remote push (so a message sent by another member shows
- * up even when the app is closed) needs a Firebase Cloud Messaging
- * project wired to @capacitor/push-notifications server-side — that's a
- * follow-up piece of infrastructure, not something that can be finished
- * inside this web sandbox. Everything here is real and functional as-is;
- * FCM wiring is the one remaining step for true background push.
+ * Remote push is deliberately not wired up: there is no Firebase Cloud
+ * Messaging project and the `@capacitor/push-notifications` dependency was
+ * removed (2026-12-07) because nothing sent to it. When background push is
+ * actually needed, re-add the plugin together with a server-side sender.
  */
 export async function requestNativePermissions() {
   if (!Capacitor.isNativePlatform()) return;
@@ -30,18 +27,6 @@ export async function requestNativePermissions() {
     }
   } catch (err) {
     console.warn('Filesystem permission request failed:', err);
-  }
-
-  try {
-    const { PushNotifications } = await import('@capacitor/push-notifications');
-    const pushPerm = await PushNotifications.checkPermissions();
-    if (pushPerm.receive !== 'granted') {
-      await PushNotifications.requestPermissions();
-    }
-    // Registers the device so it can receive push once FCM is configured.
-    await PushNotifications.register();
-  } catch (err) {
-    console.warn('Push notification permission request failed:', err);
   }
 
   try {
