@@ -313,7 +313,7 @@ five officer roles.
   schedule per subgroup, editable by that group's leader/assistant leader
   directly from the member-side Subgroup page (not just admin). The Officer
   Hub also has a **Core Team meeting** link/schedule (set in Club Settings),
-  visible to all officers on the Officer Hub.
+  visible to all officers.
 - **Chat — not in this build.** There is no chat module in this repository
   (no `routes/chat.js`, no `pages/Chat.jsx`, no `chat_*` tables), so the app
   makes no claim to one. Community and group channels are planned for after
@@ -338,10 +338,9 @@ five officer roles.
 
 The client already has Capacitor wired in (`capacitor.config.js`,
 `@capacitor/core`, `@capacitor/filesystem`, `@capacitor/local-notifications`),
-plus `src/native/permissions.js`, which
-requests the storage and notification permissions the app needs — but only
-when actually running inside the Capacitor Android shell (it's a complete
-no-op in the browser).
+plus `src/native/permissions.js`, which requests the storage and notification
+permissions the app needs — but only when actually running inside the
+Capacitor Android shell (it's a complete no-op in the browser).
 
 To produce an actual APK (this step needs the Android SDK, which isn't
 available in this build environment, so you'll do it locally or in CI):

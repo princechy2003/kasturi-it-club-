@@ -1,5 +1,6 @@
 import { withTransaction } from '../db.js';
 import { ensureMembershipInitialized } from './membership.js';
+import { shouldActivateMember } from './feeCustody.js';
 
 /** Recomputes user_profiles.total_points from point_transactions, inside the given connection. */
 async function recomputeTotalPoints(conn, userId) {
@@ -117,7 +118,7 @@ export async function maybeAutoActivateMember(pool, userId) {
     [userId]
   );
   const feeStatus = rows[0]?.status;
-  if (feeStatus === 'paid' || feeStatus === 'waived') {
+  if (shouldActivateMember(feeStatus)) {
     await pool.query("UPDATE users SET status = 'active' WHERE id = ? AND status = 'pending'", [userId]);
     // Phase 2: starting membership tracking the moment someone actually
     // becomes a member — not before, since a pending applicant isn't a

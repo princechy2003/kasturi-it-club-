@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import crypto from 'crypto';
 import { pool, withTransaction } from '../db.js';
 import { requireLogin } from '../middleware/auth.js';
 import { isEvaluator, memberMeetsPositionEligibility, eligibilitySummary } from '../utils/helpers.js';
+import { castBallot } from '../utils/ballot.js';
 
 const router = Router();
 
@@ -266,74 +266,7 @@ router.post('/:id/vote', requireLogin, async (req, res, next) => {
       }
     }
 
-    await withTransaction(async (conn) => {
-      const [lockRows] = await conn.query(
-        'SELECT * FROM election_voters WHERE election_id = ? AND user_id = ? FOR UPDATE',
-        [electionId, memberId]
-      );
-      const lockedVoter = lockRows[0];
-      if (!lockedVoter || Number(lockedVoter.eligible) === 0) {
-        throw Object.assign(new Error('You are not eligible to vote in this election.'), { status: 403 });
-      }
-      if (Number(lockedVoter.has_voted) === 1) {
-        throw Object.assign(new Error('ALREADY_VOTED'), { status: 409 });
-      }
-
-      const [electionRows2] = await conn.query("SELECT * FROM elections WHERE id = ? AND status = 'open' FOR UPDATE", [
-        electionId,
-      ]);
-      const election = electionRows2[0];
-      if (!election) {
-        throw Object.assign(new Error('This election is not currently open.'), { status: 400 });
-      }
-
-      const allowSelfVote = Number(election.allow_self_vote ?? 1) === 1;
-      if (!allowSelfVote) {
-        const candIds = Object.values(submitted);
-        if (candIds.length) {
-          const placeholders = candIds.map(() => '?').join(',');
-          const [selfCheck] = await conn.query(
-            `SELECT id FROM candidates WHERE id IN (${placeholders}) AND submitted_by = ?`,
-            [...candIds, memberId]
-          );
-          if (selfCheck.length) {
-            throw Object.assign(new Error('You cannot vote for yourself in this election.'), { status: 400 });
-          }
-        }
-      }
-
-      const verified = {};
-      for (const [positionId, candidateId] of Object.entries(submitted)) {
-        const [checkRows] = await conn.query(
-          'SELECT id FROM candidates WHERE id = ? AND election_id = ? AND position_id = ? AND is_active = 1',
-          [candidateId, electionId, positionId]
-        );
-        if (!checkRows.length) {
-          throw Object.assign(new Error('One or more selections are invalid.'), { status: 400 });
-        }
-        verified[positionId] = candidateId;
-      }
-
-      const ballotToken = crypto.randomBytes(32).toString('hex');
-      const [ballotResult] = await conn.query('INSERT INTO ballots (election_id, ballot_token) VALUES (?, ?)', [
-        electionId,
-        ballotToken,
-      ]);
-      const ballotId = ballotResult.insertId;
-
-      for (const [positionId, candidateId] of Object.entries(verified)) {
-        await conn.query('INSERT INTO votes (ballot_id, position_id, candidate_id) VALUES (?, ?, ?)', [
-          ballotId,
-          positionId,
-          candidateId,
-        ]);
-      }
-
-      await conn.query('UPDATE election_voters SET has_voted = 1, voted_at = NOW() WHERE election_id = ? AND user_id = ?', [
-        electionId,
-        memberId,
-      ]);
-    });
+    await withTransaction((conn) => castBallot(conn, { electionId, memberId, submitted }));
 
     res.json({ ok: true });
   } catch (err) {

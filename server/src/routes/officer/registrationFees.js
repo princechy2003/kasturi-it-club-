@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool } from '../../db.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { maybeAutoActivateMember } from '../../utils/adminKitc.js';
+import { collectRegistrationFee, acceptRegistrationFee } from '../../utils/feeCustody.js';
 
 const router = Router();
 const OFFICER_ROLES = ['admin', 'president', 'vice_president', 'treasurer', 'secretary', 'public_relations_head'];
@@ -32,11 +33,8 @@ router.get('/', async (req, res, next) => {
 // treasurer.
 router.post('/:id/collect', async (req, res, next) => {
   try {
-    const [result] = await pool.query(
-      "UPDATE member_fees SET status='collected', collected_by=?, collected_at=NOW() WHERE id=? AND status='pending'",
-      [req.member.id, Number(req.params.id)]
-    );
-    if (!result.affectedRows) return res.status(409).json({ error: 'This fee is not awaiting collection.' });
+    const changed = await collectRegistrationFee(pool, Number(req.params.id), req.member.id);
+    if (!changed) return res.status(409).json({ error: 'This fee is not awaiting collection.' });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -48,13 +46,9 @@ router.post('/:id/collect', async (req, res, next) => {
 router.post('/:id/accept', requireRole(['admin', 'treasurer']), async (req, res, next) => {
   try {
     const feeId = Number(req.params.id);
-    const [result] = await pool.query(
-      "UPDATE member_fees SET status='paid', accepted_by=?, accepted_at=NOW(), paid_date=CURDATE() WHERE id=? AND status='collected'",
-      [req.member.id, feeId]
-    );
-    if (!result.affectedRows) return res.status(409).json({ error: 'This fee has not been collected yet.' });
-    const [rows] = await pool.query('SELECT user_id FROM member_fees WHERE id = ?', [feeId]);
-    if (rows[0]) await maybeAutoActivateMember(pool, rows[0].user_id);
+    const userId = await acceptRegistrationFee(pool, feeId, req.member.id);
+    if (userId === null) return res.status(409).json({ error: 'This fee has not been collected yet.' });
+    await maybeAutoActivateMember(pool, userId);
     res.json({ ok: true });
   } catch (err) {
     next(err);

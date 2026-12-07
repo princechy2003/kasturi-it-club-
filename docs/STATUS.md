@@ -4,7 +4,8 @@ Single source of truth for module status. If any other document disagrees
 with this table, **this table wins** — the phase documents in `docs/` are
 historical build records, not current descriptions.
 
-Last verified: **2026-12-07**, against commit `2f52bf0` (tag `baseline-2026-12`).
+Last verified: **2026-12-07**, at commit `b961796` (tag `baseline-2026-12`
+marks the pre-Phase-0 state).
 
 **Status values**
 
@@ -16,8 +17,8 @@ Last verified: **2026-12-07**, against commit `2f52bf0` (tag `baseline-2026-12`)
 | **MISSING** | Documented elsewhere as existing, but absent from this repository. |
 
 > **HIDDEN is currently used by nothing.** No feature flag exists yet; the
-> "Scheduled" column is the Phase 3 plan, not the present state. Do not
-> mark something HIDDEN until its UI is actually off.
+> "Scheduled to hide" notes are the Phase 3 plan, not the present state. Do
+> not mark something HIDDEN until its UI is actually off.
 
 ---
 
@@ -81,8 +82,8 @@ Last verified: **2026-12-07**, against commit `2f52bf0` (tag `baseline-2026-12`)
 | Item | Status | Notes |
 |---|---|---|
 | Permission layer (`requirePermission`) | **DEFERRED** | Tables + middleware exist, but no route uses them; all routes use `requireRole` |
-| Migration ledger (`schema_migrations`) | **DEFERRED** | Schema applied by hand; phases 16–18 not yet merged into `sql.sql` |
-| Automated tests | **DEFERRED** | None exist |
+| Migration ledger (`schema_migrations`) | LIVE | Runner at `server/scripts/migrate.js` (`npm run migrate`, `npm run migrate:status`, `--baseline` for an existing database). Records filename + SHA-256 so an edited-after-apply file is an error, not a silent re-run. Phases 16–18 are still standalone files, now tracked by it |
+| Automated tests | LIVE | `npm test` (Vitest, `server/test/`), 24 tests. **Scope is deliberately narrow:** fee custody chain + ballot atomicity only. Nothing else is covered yet |
 | CI (lint + test on push) | **DEFERRED** | None exists |
 | `.env.example` | LIVE | Added 2026-12-07 |
 | Root `.gitignore` | LIVE | Added 2026-12-07 |

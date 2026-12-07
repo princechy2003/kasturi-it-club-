@@ -8,11 +8,30 @@ Holds only the schema changes that haven't been folded into
 has already been merged into `sql.sql` (2026-09-01), since every
 environment, including production, had already applied it.
 
-Apply what's here the same way as `sql.sql`, in phase order (16, then
-17, then 18) — select your real database first (no `USE <database>;`
-line in these files on purpose), then run
-`mysql -u USER -p YOUR_DB_NAME < migrations/phase16_01_teams_organization.sql`,
-then the same for phase17 and phase18.
+## Running migrations
+
+Use the runner. It applies every pending file in filename order and records
+what ran in a `schema_migrations` table, so a file is never applied twice and
+a file that changed after being applied is reported as an error instead of
+being silently re-run:
+
+```bash
+cd server
+npm run migrate:status   # applied / pending / drifted
+npm run migrate          # apply everything pending
+```
+
+For a database that already has these files applied (for example one
+maintained through phpMyAdmin), record them once without running anything:
+
+```bash
+node scripts/migrate.js --baseline
+```
+
+Manual application still works with no Node environment, but the ledger won't
+know about it — run `--baseline` afterwards, or the runner will try to apply
+the same file again. Select your real database first (no `USE <database>;`
+line in these files on purpose) and apply in phase order.
 
 ## Going forward
 
