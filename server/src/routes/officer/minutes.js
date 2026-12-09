@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../../db.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
+import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
 const VIEW_ROLES = ['secretary', 'president', 'vice_president', 'admin'];
@@ -51,6 +52,13 @@ router.post('/', requireRole(EDIT_ROLES), async (req, res, next) => {
         req.member.id,
       ]
     );
+    logAudit({
+      req,
+      action: 'minutes.create',
+      entityType: 'meeting_minutes',
+      entityId: result.insertId,
+      details: { title: title.trim(), status: status === 'published' ? 'published' : 'draft' },
+    });
     res.json({ ok: true, id: result.insertId });
   } catch (err) {
     next(err);
@@ -73,6 +81,13 @@ router.put('/:id', requireRole(EDIT_ROLES), async (req, res, next) => {
         Number(req.params.id),
       ]
     );
+    logAudit({
+      req,
+      action: 'minutes.edit',
+      entityType: 'meeting_minutes',
+      entityId: Number(req.params.id),
+      details: { status: status === 'published' ? 'published' : 'draft' },
+    });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -82,6 +97,7 @@ router.put('/:id', requireRole(EDIT_ROLES), async (req, res, next) => {
 router.delete('/:id', requireRole(EDIT_ROLES), async (req, res, next) => {
   try {
     await pool.query('DELETE FROM meeting_minutes WHERE id = ?', [Number(req.params.id)]);
+    logAudit({ req, action: 'minutes.delete', entityType: 'meeting_minutes', entityId: Number(req.params.id) });
     res.json({ ok: true });
   } catch (err) {
     next(err);

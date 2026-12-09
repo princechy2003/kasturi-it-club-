@@ -3,6 +3,7 @@ import { pool } from '../../db.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { maybeAutoActivateMember } from '../../utils/adminKitc.js';
 import { collectRegistrationFee, acceptRegistrationFee } from '../../utils/feeCustody.js';
+import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
 const OFFICER_ROLES = ['admin', 'president', 'vice_president', 'treasurer', 'secretary', 'public_relations_head'];
@@ -22,7 +23,12 @@ router.get('/', async (req, res, next) => {
        LEFT JOIN user_profiles ab ON ab.user_id = mf.accepted_by
        ORDER BY (mf.status = 'pending') DESC, (mf.status = 'collected') DESC, mf.created_at DESC`
     );
-    res.json({ records: rows });
+    // The fee type travels with the list so the page can warn when the
+    // club has not set an amount yet (new members would owe Rs 0).
+    const [typeRows] = await pool.query(
+      "SELECT id, name, default_amount FROM fee_types WHERE name = 'Registration Fee' LIMIT 1"
+    );
+    res.json({ records: rows, fee_type: typeRows[0] || null });
   } catch (err) {
     next(err);
   }
@@ -35,6 +41,7 @@ router.post('/:id/collect', async (req, res, next) => {
   try {
     const changed = await collectRegistrationFee(pool, Number(req.params.id), req.member.id);
     if (!changed) return res.status(409).json({ error: 'This fee is not awaiting collection.' });
+    logAudit({ req, action: 'registration_fee.collect', entityType: 'member_fee', entityId: Number(req.params.id) });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -49,6 +56,13 @@ router.post('/:id/accept', requireRole(['admin', 'treasurer']), async (req, res,
     const userId = await acceptRegistrationFee(pool, feeId, req.member.id);
     if (userId === null) return res.status(409).json({ error: 'This fee has not been collected yet.' });
     await maybeAutoActivateMember(pool, userId);
+    logAudit({
+      req,
+      action: 'registration_fee.accept',
+      entityType: 'member_fee',
+      entityId: feeId,
+      details: { member_user_id: userId },
+    });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -65,6 +79,13 @@ router.post('/:id/force-paid', requireRole(['admin']), async (req, res, next) =>
     ]);
     const [rows] = await pool.query('SELECT user_id FROM member_fees WHERE id = ?', [feeId]);
     if (rows[0]) await maybeAutoActivateMember(pool, rows[0].user_id);
+    logAudit({
+      req,
+      action: 'registration_fee.force_paid',
+      entityType: 'member_fee',
+      entityId: feeId,
+      details: { member_user_id: rows[0]?.user_id ?? null },
+    });
     res.json({ ok: true });
   } catch (err) {
     next(err);

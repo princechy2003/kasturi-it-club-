@@ -4,8 +4,8 @@ Single source of truth for module status. If any other document disagrees
 with this table, **this table wins** — the phase documents in `docs/` are
 historical build records, not current descriptions.
 
-Last verified: **2026-12-07**, at commit `b961796` (tag `baseline-2026-12`
-marks the pre-Phase-0 state).
+Last verified: **2026-12-09**, after Phase A of `docs/PLAN-v2.md` (tag
+`baseline-2026-12` marks the pre-Phase-0 state).
 
 **Status values**
 
@@ -75,7 +75,7 @@ marks the pre-Phase-0 state).
 | Officers + co-leaders + Acting President | `/admin/officers` | LIVE | Delegation engine scheduled to hide in Phase 3 |
 | Profile lists | `/admin/profile-options` | LIVE | Setup-time config; scheduled to hide |
 | Club settings | `/admin/settings` | LIVE | |
-| Audit logs (viewer) | `/admin/audit-logs` | LIVE | Logging is **LIVE**; viewer scheduled to hide in Phase 3 |
+| Audit logs (viewer) | `/admin/audit-logs` | LIVE | Logging covers logins, members, events, teams, membership, officers, **registration fees (collect/accept/force-paid), expenses, meeting minutes and election create/edit/status/delete**. Viewer scheduled to hide in Phase 3 |
 
 ## Platform / infrastructure
 
@@ -84,7 +84,10 @@ marks the pre-Phase-0 state).
 | Permission layer (`requirePermission`) | **DEFERRED** | Tables + middleware exist, but no route uses them; all routes use `requireRole` |
 | Migration ledger (`schema_migrations`) | LIVE | Runner at `server/scripts/migrate.js` (`npm run migrate`, `npm run migrate:status`, `--baseline` for an existing database). Records filename + SHA-256 so an edited-after-apply file is an error, not a silent re-run. Phases 16–18 are still standalone files, now tracked by it |
 | Automated tests | LIVE | `npm test` (Vitest, `server/test/`), 24 tests. **Scope is deliberately narrow:** fee custody chain + ballot atomicity only. Nothing else is covered yet |
-| CI (lint + test on push) | **DEFERRED** | None exists |
+| CI (lint + test on push) | LIVE | `.github/workflows/ci.yml` — server `npm ci` + `npm test`, client `npm ci` + `build` + `lint` |
+| Backups | LIVE | `npm run backup` (`server/scripts/backup.js`): `mysqldump` snapshot, keeps the newest 14, refuses to keep a dump under 1 KB. A restore into a scratch database was tested 2026-12-09. **Nothing schedules it yet** — add a cron or cPanel job |
+| Session revocation | LIVE | `users.token_version`. A password change, a self-service reset, or an admin-forced reset bumps it, which ends every other session. The device that made the change gets a fresh cookie |
+| Production startup guard | LIVE | `server/src/index.js` refuses to start with `NODE_ENV=production` when `JWT_SECRET` is missing or default, or `QR_SECRET`, `SMTP_HOST`/`SMTP_USER`, or `CLIENT_ORIGIN` is unset |
 | `.env.example` | LIVE | Added 2026-12-07 |
 | Root `.gitignore` | LIVE | Added 2026-12-07 |
 | Remote push notifications | **DEFERRED** | `@capacitor/push-notifications` removed 2026-12-07 (never wired to a server); re-add the plugin together with a server-side sender |
@@ -103,6 +106,15 @@ marks the pre-Phase-0 state).
 All claims have been removed. Chat returns after launch, scoped to a
 **community channel** and **group channels** — not DMs, not custom groups,
 not websockets, for the first version.
+
+**2026-12-09 — Phase A of PLAN-v2.** Backups, CI, session revocation,
+audit coverage for money and elections, a production startup guard, and an
+idempotent demo seed. Admin list paging (A6) is **not** done yet.
+
+**2026-12-09 — The registration fee has no default amount.** The club sets
+its own amount in Admin → Fees → Fee Types. The server prints a warning at
+startup and the Registration Fees page shows a banner until it is set, so
+a new member never quietly owes Rs 0.
 
 **2026-12-07 — Dead dependencies removed.** `axios` (the client uses the
 `fetch` wrapper in `client/src/api/client.js`; axios was imported nowhere)

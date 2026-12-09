@@ -5,8 +5,13 @@ import { delegatedRolesForUser } from '../utils/delegations.js';
 const COOKIE_NAME = 'itclub_session';
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
-export function signSession(userId) {
-  return jwt.sign({ uid: userId }, JWT_SECRET, { expiresIn: '30d' });
+/**
+ * Signs a login token. `tokenVersion` is copied from users.token_version;
+ * bumping that column (on a password change) makes every older token
+ * stop working, which is how a session gets cancelled.
+ */
+export function signSession(userId, tokenVersion = 0) {
+  return jwt.sign({ uid: userId, tv: Number(tokenVersion) || 0 }, JWT_SECRET, { expiresIn: '30d' });
 }
 
 export function setSessionCookie(res, token) {
@@ -26,7 +31,7 @@ export function clearSessionCookie(res) {
 /** Loads the full member row (users + user_profiles + roles) for a user id, or null. */
 export async function loadMember(userId) {
   const [rows] = await pool.query(
-    `SELECT u.id, u.username, u.status,
+    `SELECT u.id, u.username, u.status, u.token_version,
             p.member_id, p.full_name, p.email, p.phone, p.academic_level, p.semester,
             p.section, p.primary_interest, p.assigned_track, p.photo_path, p.bio,
             p.subgroup_id, p.total_points, p.current_rank_id
@@ -72,6 +77,13 @@ export async function requireLogin(req, res, next) {
       clearSessionCookie(res);
       return res.status(401).json({ error: 'Session expired. Please log in again.' });
     }
+    // A password change bumps users.token_version, so a token issued
+    // before that change is refused here even though it has not expired.
+    if (Number(payload.tv || 0) !== Number(member.token_version || 0)) {
+      clearSessionCookie(res);
+      return res.status(401).json({ error: 'Session ended. Please log in again.' });
+    }
+    delete member.token_version;
     req.member = member;
     next();
   } catch (err) {

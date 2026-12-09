@@ -9,7 +9,8 @@
     "start": "node src/index.js",
     "test": "vitest run",
     "migrate": "node scripts/migrate.js",
-    "migrate:status": "node scripts/migrate.js --status"
+    "migrate:status": "node scripts/migrate.js --status",
+    "backup": "node scripts/backup.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

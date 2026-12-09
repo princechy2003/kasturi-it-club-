@@ -2,6 +2,7 @@ import { Router } from 'express';
 import crypto from 'crypto';
 import { pool } from '../../db.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
+import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
 router.use(requireLogin, requireRole(['admin']));
@@ -43,6 +44,13 @@ router.post('/', async (req, res, next) => {
         req.member.id,
       ]
     );
+    logAudit({
+      req,
+      action: 'election.create',
+      entityType: 'election',
+      entityId: result.insertId,
+      details: { title: title.trim() },
+    });
     res.json({ ok: true, id: result.insertId });
   } catch (err) {
     next(err);
@@ -122,6 +130,18 @@ router.put('/:id', async (req, res, next) => {
         id,
       ]
     );
+    // Opening or closing an election is the moment that matters most in
+    // the audit trail, so it gets its own action name.
+    const statusChanged = status && status !== existingRows[0].status;
+    logAudit({
+      req,
+      action: statusChanged ? 'election.status_change' : 'election.edit',
+      entityType: 'election',
+      entityId: id,
+      details: statusChanged
+        ? { from: existingRows[0].status, to: status }
+        : { title: title?.trim() || null },
+    });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -131,6 +151,7 @@ router.put('/:id', async (req, res, next) => {
 router.delete('/:id', async (req, res, next) => {
   try {
     await pool.query('DELETE FROM elections WHERE id = ?', [Number(req.params.id)]);
+    logAudit({ req, action: 'election.delete', entityType: 'election', entityId: Number(req.params.id) });
     res.json({ ok: true });
   } catch (err) {
     next(err);

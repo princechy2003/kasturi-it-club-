@@ -172,6 +172,10 @@ router.post('/:id/reset-password', requireRole(['admin']), async (req, res, next
       'INSERT INTO password_resets (user_id, token_hash, requested_by, expires_at) VALUES (?, ?, ?, ?)',
       [id, tokenHash, req.member.id, expiresAt]
     );
+    // An admin forcing a reset also ends whatever sessions the member
+    // already has open, in case the account is being taken over.
+    await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [id]);
+
     const resetUrl = `${process.env.CLIENT_ORIGIN || 'http://localhost:5173'}/reset-password?token=${token}`;
 
     let delivered = false;

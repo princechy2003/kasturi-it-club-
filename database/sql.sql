@@ -56,6 +56,9 @@ CREATE TABLE IF NOT EXISTS users (
     status          ENUM('pending','active','inactive','alumni') NOT NULL DEFAULT 'pending',
     failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
     locked_until    DATETIME NULL DEFAULT NULL,
+    -- Bumped on every password change. A login token carries the value it
+    -- was issued with, so bumping this cancels every older session.
+    token_version   INT UNSIGNED NOT NULL DEFAULT 0,
     last_login_at   DATETIME NULL DEFAULT NULL,
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -1080,6 +1083,10 @@ CREATE TABLE IF NOT EXISTS letters (
 
 -- Starter fee types — admin/treasurer can rename, deactivate, or add more from admin/fees.php.
 INSERT INTO fee_types (name, description, default_amount)
+-- Left empty on purpose. The club must set its own amount in
+-- Admin → Fees → Fee Types. Until it is set, the server prints a warning
+-- at startup and the Registration Fees page shows a banner, so a new
+-- member never quietly owes Rs 0 without anyone noticing.
 SELECT * FROM (SELECT 'Registration Fee' AS name, 'One-time fee on joining the club' AS description, NULL AS default_amount) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM fee_types WHERE name = 'Registration Fee');
 

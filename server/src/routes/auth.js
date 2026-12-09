@@ -168,9 +168,10 @@ router.post('/login', authLimiter, async (req, res, next) => {
 
     if (ok) {
       await pool.query('UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = NOW() WHERE id = ?', [user.id]);
-      const token = signSession(user.id);
+      const token = signSession(user.id, user.token_version);
       setSessionCookie(res, token);
       const member = await loadMember(user.id);
+      delete member.token_version;
       // Only staff logins are worth an audit trail entry — logging
       // every member login would just be noise in the admin log.
       if (member.roles.some((r) => r !== 'member')) {
@@ -259,10 +260,10 @@ router.post('/reset-password', authLimiter, async (req, res, next) => {
 
     const newHash = await bcrypt.hash(newPassword, 10);
     await withTransaction(async (conn) => {
-      await conn.query('UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL WHERE id = ?', [
-        newHash,
-        reset.user_id,
-      ]);
+      await conn.query(
+        'UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL, token_version = token_version + 1 WHERE id = ?',
+        [newHash, reset.user_id]
+      );
       await conn.query('UPDATE password_resets SET used_at = NOW() WHERE id = ?', [reset.id]);
       // Any other still-outstanding reset links for this account are
       // invalidated too, so an old leaked link can't be used later.
@@ -395,8 +396,16 @@ router.put('/profile/password', requireLogin, async (req, res, next) => {
       return res.status(400).json({ error: 'New password must be different from your current password.' });
     }
     const newHash = await bcrypt.hash(newPassword, 10);
-    await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, req.member.id]);
-    res.json({ ok: true, message: 'Password updated successfully.' });
+    // Bumping token_version signs out every other device. This device gets
+    // a fresh cookie below so the member is not thrown out of the page they
+    // are standing on.
+    await pool.query('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?', [
+      newHash,
+      req.member.id,
+    ]);
+    const [tvRows] = await pool.query('SELECT token_version FROM users WHERE id = ?', [req.member.id]);
+    setSessionCookie(res, signSession(req.member.id, tvRows[0]?.token_version || 0));
+    res.json({ ok: true, message: 'Password updated. Other devices have been signed out.' });
   } catch (err) {
     next(err);
   }

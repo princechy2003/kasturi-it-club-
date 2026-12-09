@@ -174,6 +174,30 @@ Uploaded photos (candidate applications, profile photos, officer signatures)
 are stored on disk under `../server-uploads/` next to the `server/` folder,
 and served back at `/uploads/candidates/...` and `/uploads/branding/...`.
 
+### Backups and migrations
+
+```bash
+npm run migrate          # apply any new file in database/migrations
+npm run migrate:status   # show what has run and what is pending
+npm run backup           # dump the database to ../backups, keep the last 14
+```
+
+`npm run backup` needs `mysqldump` on PATH. On Windows with XAMPP it is not,
+so point at it once:
+
+```bash
+MYSQLDUMP_BIN="C:/xampp/mysql/bin/mysqldump.exe" npm run backup
+```
+
+Restore is a plain import into an empty database:
+
+```bash
+mysql -u USER -p SCRATCH_DB < backups/it_core-2026-12-09-16-06-00.sql
+```
+
+Test a restore at least once before you rely on it. A backup nobody has
+restored is not a backup.
+
 **On cPanel specifically:** use the "Setup Node.js App" tool, point the
 application root at `server/`, application startup file at `src/index.js`,
 and set the environment variables above in the cPanel Node app's variables

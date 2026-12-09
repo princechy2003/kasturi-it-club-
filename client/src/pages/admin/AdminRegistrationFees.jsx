@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Coins } from 'lucide-react';
 import api from '../../api/client.js';
 import Loading from '../../components/Loading.jsx';
@@ -8,6 +9,7 @@ export default function AdminRegistrationFees() {
   const { member } = useAuth();
   const isTreasurer = member.roles.includes('admin') || member.roles.includes('treasurer');
   const [records, setRecords] = useState(null);
+  const [feeType, setFeeType] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(null);
 
@@ -18,7 +20,10 @@ export default function AdminRegistrationFees() {
   function load() {
     api
       .get('/officer/registration-fees')
-      .then((d) => setRecords(d.records))
+      .then((d) => {
+        setRecords(d.records);
+        setFeeType(d.fee_type);
+      })
       .catch((e) => setError(e.message));
   }
 
@@ -61,6 +66,13 @@ export default function AdminRegistrationFees() {
         <strong>Accepts</strong> it, which activates the member automatically.
       </p>
       {error && <div className="alert alert-error">{error}</div>}
+
+      {feeType && (feeType.default_amount === null || Number(feeType.default_amount) === 0) && (
+        <div className="alert alert-warn" style={{ marginBottom: 16 }}>
+          The registration fee amount is not set, so new members owe Rs 0. Set it in{' '}
+          <Link to="/admin/fees">Admin → Fees → Fee Types</Link>.
+        </div>
+      )}
 
       <div className="card">
         {records.length === 0 ? (
