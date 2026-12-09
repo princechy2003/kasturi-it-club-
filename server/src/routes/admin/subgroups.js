@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { pool, withTransaction } from '../../db.js';
-import { requireLogin, requireRole } from '../../middleware/auth.js';
+import { requireLogin, requireRole, invalidateMemberCache } from '../../middleware/auth.js';
 
 const router = Router();
 router.use(requireLogin, requireRole(['admin', 'vice_president']));
@@ -88,6 +88,9 @@ router.post('/:id/members', async (req, res, next) => {
       await conn.query('INSERT INTO subgroup_members (subgroup_id, user_id) VALUES (?, ?)', [subgroupId, userId]);
       await conn.query('UPDATE user_profiles SET subgroup_id = ? WHERE user_id = ?', [subgroupId, userId]);
     });
+    // subgroup_id is part of the cached session (it drives the dashboard
+    // and subgroup-scoped polls).
+    invalidateMemberCache(userId);
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -104,6 +107,7 @@ router.delete('/:id/members/:userId', async (req, res, next) => {
       ]);
       await conn.query('UPDATE user_profiles SET subgroup_id = NULL WHERE user_id = ?', [userId]);
     });
+    invalidateMemberCache(userId);
     res.json({ ok: true });
   } catch (err) {
     next(err);

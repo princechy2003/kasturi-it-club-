@@ -77,6 +77,10 @@ export async function revokeDelegation(pool, id) {
   await pool.query("UPDATE delegations SET status = 'revoked' WHERE id = ?", [id]);
 }
 
+// NOTE: no caller today. If a route starts using this, it must also call
+// invalidateMemberCache(delegated_to) — the delegate's roles change here.
+// (Not imported here on purpose: middleware/auth.js already imports this
+// file, so importing it back would make a cycle.)
 export async function approveDelegation(pool, id, approverId) {
   await pool.query(
     "UPDATE delegations SET status = 'active', approved_by = ?, approved_at = NOW() WHERE id = ? AND status = 'pending'",

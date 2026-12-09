@@ -79,7 +79,10 @@ router.put('/:role', async (req, res, next) => {
         ]);
       }
     });
-    invalidateMemberCache(userId);
+    // Two people change here: the new holder gains the role and the
+    // previous holder loses it. Clear the whole cache rather than look up
+    // who held it before.
+    invalidateMemberCache();
     logAudit({ req, action: 'officer.holder_change', entityType: 'role', entityId: role, details: { user_id: userId } });
     res.json({ ok: true });
   } catch (err) {

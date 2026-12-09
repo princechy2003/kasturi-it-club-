@@ -1,6 +1,7 @@
 import { withTransaction } from '../db.js';
 import { ensureMembershipInitialized } from './membership.js';
 import { shouldActivateMember } from './feeCustody.js';
+import { invalidateMemberCache } from '../middleware/auth.js';
 
 /** Recomputes user_profiles.total_points from point_transactions, inside the given connection. */
 async function recomputeTotalPoints(conn, userId) {
@@ -55,7 +56,7 @@ async function syncRanksForUser(conn, userId, actingAdminId = null) {
 
 /** Awards (or deducts, if points < 0) points to a member and keeps caches in sync. */
 export async function awardPoints(pool, userId, points, category, reason, awardedBy) {
-  return withTransaction(async (conn) => {
+  const id = await withTransaction(async (conn) => {
     const [result] = await conn.query(
       `INSERT INTO point_transactions (user_id, points, category, reason, awarded_by) VALUES (?, ?, ?, ?, ?)`,
       [userId, points, category, reason, awardedBy]
@@ -64,27 +65,36 @@ export async function awardPoints(pool, userId, points, category, reason, awarde
     await syncRanksForUser(conn, userId, awardedBy);
     return result.insertId;
   });
+  // total_points and current_rank_id are part of the cached session.
+  invalidateMemberCache(userId);
+  return id;
 }
 
 /** Voids a point transaction (soft-delete) and re-syncs caches. */
 export async function voidPointTransaction(pool, transactionId) {
-  return withTransaction(async (conn) => {
+  let affectedUserId = null;
+  const changed = await withTransaction(async (conn) => {
     const [rows] = await conn.query('SELECT user_id, status FROM point_transactions WHERE id = ?', [transactionId]);
     const tx = rows[0];
     if (!tx || tx.status === 'voided') return false;
+    affectedUserId = tx.user_id;
     await conn.query("UPDATE point_transactions SET status = 'voided' WHERE id = ?", [transactionId]);
     await recomputeTotalPoints(conn, tx.user_id);
     await syncRanksForUser(conn, tx.user_id);
     return true;
   });
+  if (changed) invalidateMemberCache(affectedUserId);
+  return changed;
 }
 
 /** Approves a pending (eligible) member_ranks row, updating the current_rank_id cache. */
 export async function approveRank(pool, memberRankId, approvedBy) {
-  return withTransaction(async (conn) => {
+  let affectedUserId = null;
+  const changed = await withTransaction(async (conn) => {
     const [rows] = await conn.query('SELECT * FROM member_ranks WHERE id = ?', [memberRankId]);
     const mr = rows[0];
     if (!mr || mr.status !== 'eligible') return false;
+    affectedUserId = mr.user_id;
     await conn.query("UPDATE member_ranks SET status = 'approved', approved_at = NOW(), approved_by = ? WHERE id = ?", [
       approvedBy,
       memberRankId,
@@ -92,6 +102,8 @@ export async function approveRank(pool, memberRankId, approvedBy) {
     await syncRanksForUser(conn, mr.user_id, approvedBy);
     return true;
   });
+  if (changed) invalidateMemberCache(affectedUserId);
+  return changed;
 }
 
 export async function rejectRank(pool, memberRankId) {
@@ -107,6 +119,8 @@ export async function syncRanksForAllMembers(pool) {
       await syncRanksForUser(conn, u.id);
     }
   });
+  // Every active member's rank may have moved.
+  invalidateMemberCache();
 }
 
 /** If a member's Registration Fee has reached 'paid' or 'waived' and they're
@@ -124,5 +138,7 @@ export async function maybeAutoActivateMember(pool, userId) {
     // becomes a member — not before, since a pending applicant isn't a
     // member yet and shouldn't accrue an expiry date.
     await ensureMembershipInitialized(pool, userId);
+    // A pending member has no cached session, but a re-activation might.
+    invalidateMemberCache(userId);
   }
 }

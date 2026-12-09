@@ -158,6 +158,7 @@ router.put('/:userId/assign', requirePermission('membership.manage'), async (req
        WHERE user_id = ?`,
       [Number(membership_type_id), membership_start_date || null, membership_expiry_date || null, userId]
     );
+    invalidateMemberCache(userId);
     logAudit({ req, action: 'membership.assign', entityType: 'user', entityId: userId, details: req.body });
     res.json({ ok: true });
   } catch (err) {
@@ -176,6 +177,7 @@ router.post('/:userId/renew', requirePermission('membership.manage'), async (req
       renewedBy: req.member.id,
       note,
     });
+    invalidateMemberCache(userId);
     logAudit({ req, action: 'membership.renew', entityType: 'user', entityId: userId, details: result });
     res.json({ ok: true, ...result });
   } catch (err) {

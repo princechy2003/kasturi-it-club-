@@ -150,6 +150,8 @@ router.put('/:id/profile', requireRole(['admin']), async (req, res, next) => {
         id,
       ]
     );
+    // The profile edit can change subgroup_id, which the session carries.
+    invalidateMemberCache(id);
     logAudit({ req, action: 'member.profile_edit', entityType: 'user', entityId: id });
     res.json({ ok: true });
   } catch (err) {
@@ -235,6 +237,9 @@ router.put('/:id/roles', requireRole(['admin']), async (req, res, next) => {
         );
       }
     });
+    // Roles decide what this member can reach, so drop the cached copy now
+    // instead of letting the old roles live for up to 30 seconds.
+    invalidateMemberCache(id);
     if (roleNames.includes('admin')) {
       await ensureMembershipInitialized(pool, id);
     }
