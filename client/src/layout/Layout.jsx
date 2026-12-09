@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../api/client.js';
 
@@ -11,6 +11,7 @@ export default function Layout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notif, setNotif] = useState({ unread_announcements: 0 });
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!member) return;
@@ -57,7 +58,10 @@ export default function Layout() {
       </header>
 
       <main className="app-main">
-        <Outlet />
+        {/* Keyed by path so each page fades in on navigation. */}
+        <div key={location.pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
 
       <nav className="app-bottom-nav">

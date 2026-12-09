@@ -14,7 +14,7 @@ export default function Announcements() {
   }, []);
 
   if (error) return <div className="alert alert-error">{error}</div>;
-  if (!data) return <Loading />;
+  if (!data) return <Loading skeleton label="Loading announcements…" />;
 
   return (
     <div>

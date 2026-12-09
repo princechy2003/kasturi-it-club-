@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -93,6 +93,7 @@ const NAV_GROUPS = [
 export default function AdminLayout() {
   const { member, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
@@ -161,7 +162,10 @@ export default function AdminLayout() {
         </nav>
 
         <main className="app-main" style={{ flex: 1 }}>
-          <Outlet />
+          {/* Keyed by path so each page fades in on navigation. */}
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
 

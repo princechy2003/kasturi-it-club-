@@ -34,7 +34,7 @@ export default function Events() {
   }
 
   if (error && !data) return <div className="alert alert-error">{error}</div>;
-  if (!data) return <Loading />;
+  if (!data) return <Loading skeleton label="Loading events…" />;
 
   return (
     <div>
