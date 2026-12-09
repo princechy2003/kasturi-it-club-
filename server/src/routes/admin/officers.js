@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool, withTransaction } from '../../db.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { createDelegation, revokeDelegation } from '../../utils/delegations.js';
+import { invalidateMemberCache } from '../../middleware/auth.js';
 import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
@@ -78,6 +79,7 @@ router.put('/:role', async (req, res, next) => {
         ]);
       }
     });
+    invalidateMemberCache(userId);
     logAudit({ req, action: 'officer.holder_change', entityType: 'role', entityId: role, details: { user_id: userId } });
     res.json({ ok: true });
   } catch (err) {
@@ -110,6 +112,7 @@ router.post('/:role/delegations', async (req, res, next) => {
       endDate: req.body?.end_date || null,
       approvalRequired: !!req.body?.approval_required,
     });
+    invalidateMemberCache(userId);
     logAudit({
       req,
       action: 'officer.delegation_create',
@@ -127,6 +130,7 @@ router.post('/:role/delegations', async (req, res, next) => {
 router.delete('/:role/delegations/:id', async (req, res, next) => {
   try {
     await revokeDelegation(pool, Number(req.params.id));
+    invalidateMemberCache();
     logAudit({ req, action: 'officer.delegation_revoke', entityType: 'delegation', entityId: Number(req.params.id) });
     res.json({ ok: true });
   } catch (err) {
@@ -158,6 +162,7 @@ router.post('/president/acting', async (req, res, next) => {
       endDate: req.body.end_date,
       approvalRequired: false,
     });
+    invalidateMemberCache(userId);
     logAudit({
       req,
       action: 'officer.acting_president_grant',

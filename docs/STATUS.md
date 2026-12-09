@@ -47,7 +47,7 @@ Last verified: **2026-12-09**, after Phase A of `docs/PLAN-v2.md` (tag
 | Suggestions box | `/suggestions` | LIVE | Private inbox; member never sees a reply |
 | Surveys | `/surveys` | LIVE | |
 | Polls | `/polls` | LIVE | Buried in the drawer menu |
-| Notifications | `/notifications/summary` | LIVE | **Partial** — announcements unread count only, polled every 20s |
+| Notifications | `/notifications/summary` | LIVE | **Partial** — announcements unread count only. Polled every 60s, only while the tab is visible, and refreshed when it comes back into view. The count is a `COUNT(*)` in the database, not a full list filtered in JavaScript |
 | Letters (draft / finalise) | `/letters` | LIVE | Scheduled to hide in Phase 3 |
 | Officer signatures | `/signatures` | LIVE | Scheduled to hide in Phase 3 |
 | **Chat** | — | **MISSING** | No route, no page, no tables. Removed from scope 2026-12-07; community and group channels are planned for after launch |
@@ -86,6 +86,7 @@ Last verified: **2026-12-09**, after Phase A of `docs/PLAN-v2.md` (tag
 | Automated tests | LIVE | `npm test` (Vitest, `server/test/`), 24 tests. **Scope is deliberately narrow:** fee custody chain + ballot atomicity only. Nothing else is covered yet |
 | CI (lint + test on push) | LIVE | `.github/workflows/ci.yml` — server `npm ci` + `npm test`, client `npm ci` + `build` + `lint` |
 | Backups | LIVE | `npm run backup` (`server/scripts/backup.js`): `mysqldump` snapshot, keeps the newest 14, refuses to keep a dump under 1 KB. A restore into a scratch database was tested 2026-12-09. **Nothing schedules it yet** — add a cron or cPanel job |
+| Session cache | LIVE | `loadMember` (3 queries) is cached in memory for 30s per member. Invalidated on password change, reset, member status/role change, delete, officer holder change, delegation change, membership recalculation, and when a member marks announcements as seen. Cuts the cost of every authenticated request, including the badge poll |
 | Session revocation | LIVE | `users.token_version`. A password change, a self-service reset, or an admin-forced reset bumps it, which ends every other session. The device that made the change gets a fresh cookie |
 | Production startup guard | LIVE | `server/src/index.js` refuses to start with `NODE_ENV=production` when `JWT_SECRET` is missing or default, or `QR_SECRET`, `SMTP_HOST`/`SMTP_USER`, or `CLIENT_ORIGIN` is unset |
 | `.env.example` | LIVE | Added 2026-12-07 |

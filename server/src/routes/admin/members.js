@@ -5,6 +5,7 @@ import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { maybeAutoActivateMember } from '../../utils/adminKitc.js';
 import { ensureMembershipInitialized } from '../../utils/membership.js';
 import { logAudit } from '../../utils/audit.js';
+import { invalidateMemberCache } from '../../middleware/auth.js';
 import { sendMail } from '../../utils/email.js';
 
 const router = Router();
@@ -120,6 +121,7 @@ router.put('/:id/status', async (req, res, next) => {
     }
 
     await pool.query('UPDATE users SET status = ? WHERE id = ?', [status, id]);
+    invalidateMemberCache(id);
     logAudit({ req, action: 'member.status_change', entityType: 'user', entityId: id, details: { status } });
     res.json({ ok: true });
   } catch (err) {
@@ -175,6 +177,7 @@ router.post('/:id/reset-password', requireRole(['admin']), async (req, res, next
     // An admin forcing a reset also ends whatever sessions the member
     // already has open, in case the account is being taken over.
     await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [id]);
+    invalidateMemberCache(id);
 
     const resetUrl = `${process.env.CLIENT_ORIGIN || 'http://localhost:5173'}/reset-password?token=${token}`;
 
@@ -253,6 +256,7 @@ router.delete('/:id', requireRole(['admin']), async (req, res, next) => {
     const id = Number(req.params.id);
     logAudit({ req, action: 'member.delete', entityType: 'user', entityId: id });
     await pool.query('DELETE FROM users WHERE id = ?', [id]);
+    invalidateMemberCache(id);
     res.json({ ok: true });
   } catch (err) {
     next(err);

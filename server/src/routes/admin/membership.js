@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { pool } from '../../db.js';
-import { requireLogin, requireRole, requirePermission } from '../../middleware/auth.js';
+import { requireLogin, requireRole, requirePermission, invalidateMemberCache } from '../../middleware/auth.js';
 import { processRenewal, syncMembershipStatusForAll } from '../../utils/membership.js';
 import { logAudit } from '../../utils/audit.js';
 
@@ -136,6 +136,8 @@ router.get('/', requirePermission('membership.view'), async (req, res, next) => 
 router.post('/recalculate', requirePermission('membership.manage'), async (req, res, next) => {
   try {
     const result = await syncMembershipStatusForAll(pool);
+    // Statuses may have changed for many members at once.
+    invalidateMemberCache();
     logAudit({ req, action: 'membership.recalculate', details: result });
     res.json({ ok: true, ...result });
   } catch (err) {

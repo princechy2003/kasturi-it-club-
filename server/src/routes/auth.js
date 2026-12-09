@@ -5,7 +5,14 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import { pool, withTransaction } from '../db.js';
-import { requireLogin, signSession, setSessionCookie, clearSessionCookie, loadMember } from '../middleware/auth.js';
+import {
+  requireLogin,
+  signSession,
+  setSessionCookie,
+  clearSessionCookie,
+  loadMember,
+  invalidateMemberCache,
+} from '../middleware/auth.js';
 import { sendMail } from '../utils/email.js';
 import { logAudit } from '../utils/audit.js';
 import { authLimiter } from '../middleware/security.js';
@@ -270,6 +277,7 @@ router.post('/reset-password', authLimiter, async (req, res, next) => {
       await conn.query('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [reset.user_id]);
     });
 
+    invalidateMemberCache(reset.user_id);
     logAudit({ userId: reset.user_id, action: 'auth.password_reset_completed', entityType: 'user', entityId: reset.user_id, req });
     res.json({ ok: true, message: 'Password updated. You can now log in with your new password.' });
   } catch (err) {
@@ -404,6 +412,7 @@ router.put('/profile/password', requireLogin, async (req, res, next) => {
       req.member.id,
     ]);
     const [tvRows] = await pool.query('SELECT token_version FROM users WHERE id = ?', [req.member.id]);
+    invalidateMemberCache(req.member.id);
     setSessionCookie(res, signSession(req.member.id, tvRows[0]?.token_version || 0));
     res.json({ ok: true, message: 'Password updated. Other devices have been signed out.' });
   } catch (err) {

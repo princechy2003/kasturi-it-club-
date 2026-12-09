@@ -5,6 +5,30 @@ import { delegatedRolesForUser } from '../utils/delegations.js';
 const COOKIE_NAME = 'itclub_session';
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 
+// ---------------------------------------------------------------------
+// Session cache
+//
+// loadMember costs three queries (member + profile, roles, delegations)
+// and it used to run on every authenticated request — including the
+// notification badge that the app polls. At club size that is mostly
+// the same three answers over and over.
+//
+// Keep the answer for 30 seconds. Anything that can change what a
+// member is allowed to do calls invalidateMemberCache (see the routes
+// for member status, roles, password and delegations), so the worst case
+// is a 30-second window on a change that was already in flight.
+// ---------------------------------------------------------------------
+const MEMBER_CACHE_TTL_MS = 30_000;
+const MEMBER_CACHE_MAX = 5000;
+/** @type {Map<number, { member: object, expiresAt: number }>} */
+const memberCache = new Map();
+
+/** Drops one member from the cache, or the whole cache when called with no id. */
+export function invalidateMemberCache(userId) {
+  if (userId === undefined || userId === null) memberCache.clear();
+  else memberCache.delete(Number(userId));
+}
+
 /**
  * Signs a login token. `tokenVersion` is copied from users.token_version;
  * bumping that column (on a password change) makes every older token
@@ -34,7 +58,7 @@ export async function loadMember(userId) {
     `SELECT u.id, u.username, u.status, u.token_version,
             p.member_id, p.full_name, p.email, p.phone, p.academic_level, p.semester,
             p.section, p.primary_interest, p.assigned_track, p.photo_path, p.bio,
-            p.subgroup_id, p.total_points, p.current_rank_id
+            p.subgroup_id, p.total_points, p.current_rank_id, p.last_announcements_seen_at
      FROM users u JOIN user_profiles p ON p.user_id = u.id
      WHERE u.id = ?`,
     [userId]
@@ -61,6 +85,28 @@ export async function loadMember(userId) {
   return member;
 }
 
+/**
+ * loadMember, but served from the 30-second cache when possible. Returns a
+ * shallow copy so a route that touches req.member cannot change what the
+ * next request sees.
+ */
+async function cachedMember(userId) {
+  const now = Date.now();
+  const hit = memberCache.get(userId);
+  if (hit && hit.expiresAt > now) {
+    return { ...hit.member, roles: [...hit.member.roles] };
+  }
+
+  const member = await loadMember(userId);
+  if (!member) {
+    memberCache.delete(userId);
+    return null;
+  }
+  if (memberCache.size >= MEMBER_CACHE_MAX) memberCache.clear();
+  memberCache.set(userId, { member, expiresAt: now + MEMBER_CACHE_TTL_MS });
+  return { ...member, roles: [...member.roles] };
+}
+
 /** Express middleware: requires a valid session, attaches req.member. 401 JSON if missing/invalid. */
 export async function requireLogin(req, res, next) {
   try {
@@ -72,7 +118,7 @@ export async function requireLogin(req, res, next) {
     } catch {
       return res.status(401).json({ error: 'Session expired. Please log in again.' });
     }
-    const member = await loadMember(payload.uid);
+    const member = await cachedMember(payload.uid);
     if (!member) {
       clearSessionCookie(res);
       return res.status(401).json({ error: 'Session expired. Please log in again.' });

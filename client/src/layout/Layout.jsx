@@ -13,11 +13,28 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // The unread badge used to poll every 20 seconds, even in a hidden tab.
+  // That was the single biggest source of database work in the app: each
+  // poll costs a session lookup plus a count. Now it polls once a minute,
+  // skips hidden tabs entirely, and refreshes the moment the tab comes
+  // back into view — so the badge is never stale when someone looks at it.
   useEffect(() => {
     if (!member) return;
     loadNotif();
-    const interval = setInterval(loadNotif, 20000);
-    return () => clearInterval(interval);
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') loadNotif();
+    }, 60000);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') loadNotif();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [member?.id]);
 
   function loadNotif() {
