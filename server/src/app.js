@@ -121,8 +121,8 @@ app.use('/api/officer/registration-fees', officerRegistrationFeesRoutes);
 app.use('/api/officer/directory', officerDirectoryRoutes);
 
 // Serve the built client when it is shipped next to the server (Embarko deploy).
-const staticRoot = path.resolve(process.cwd(), 'public');
-if (fs.existsSync(staticRoot)) {
+const staticRoot = [path.resolve(process.cwd(), 'public'), path.resolve(process.cwd(), 'server', 'public'), path.resolve(process.cwd(), '..', 'public')].find((p) => fs.existsSync(p));
+if (staticRoot && fs.existsSync(staticRoot)) {
   app.use(express.static(staticRoot));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
