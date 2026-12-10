@@ -88,7 +88,7 @@ export async function castBallot(conn, { electionId, memberId, submitted }) {
   }
 
   // The only voter-linked write in the whole flow.
-  await conn.query('UPDATE election_voters SET has_voted = 1, voted_at = NOW() WHERE election_id = ? AND user_id = ?', [
+  await conn.query('UPDATE election_voters SET has_voted = 1, voted_at = CURRENT_TIMESTAMP WHERE election_id = ? AND user_id = ?', [
     electionId,
     memberId,
   ]);

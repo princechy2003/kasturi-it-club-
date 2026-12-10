@@ -171,7 +171,7 @@ router.post('/:id/reset-password', requireRole(['admin']), async (req, res, next
 
     const token = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+    const expiresAt = new Date(Date.CURRENT_TIMESTAMP + 60 * 60 * 1000);
     await pool.query(
       'INSERT INTO password_resets (user_id, token_hash, requested_by, expires_at) VALUES (?, ?, ?, ?)',
       [id, tokenHash, req.member.id, expiresAt]

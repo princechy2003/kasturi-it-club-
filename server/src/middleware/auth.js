@@ -91,7 +91,7 @@ export async function loadMember(userId) {
  * next request sees.
  */
 async function cachedMember(userId) {
-  const now = Date.now();
+  const now = Date.CURRENT_TIMESTAMP;
   const hit = memberCache.get(userId);
   if (hit && hit.expiresAt > now) {
     return { ...hit.member, roles: [...hit.member.roles] };

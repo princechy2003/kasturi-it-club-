@@ -42,7 +42,7 @@ export function shouldActivateMember(feeStatus) {
  */
 export async function collectRegistrationFee(conn, feeId, officerId) {
   const [result] = await conn.query(
-    "UPDATE member_fees SET status='collected', collected_by=?, collected_at=NOW() WHERE id=? AND status='pending'",
+    "UPDATE member_fees SET status='collected', collected_by=?, collected_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'",
     [officerId, feeId]
   );
   return result.affectedRows > 0;
@@ -57,7 +57,7 @@ export async function collectRegistrationFee(conn, feeId, officerId) {
  */
 export async function acceptRegistrationFee(conn, feeId, officerId) {
   const [result] = await conn.query(
-    "UPDATE member_fees SET status='paid', accepted_by=?, accepted_at=NOW(), paid_date=CURDATE() WHERE id=? AND status='collected'",
+    "UPDATE member_fees SET status='paid', accepted_by=?, accepted_at=CURRENT_TIMESTAMP, paid_date=CURRENT_DATE WHERE id=? AND status='collected'",
     [officerId, feeId]
   );
   if (!result.affectedRows) return null;

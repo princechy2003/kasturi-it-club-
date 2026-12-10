@@ -24,7 +24,7 @@ router.put('/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid status.' });
     }
     await pool.query(
-      `UPDATE suggestions SET status=?, admin_response=?, responded_by=?, responded_at=NOW() WHERE id=?`,
+      `UPDATE suggestions SET status=?, admin_response=?, responded_by=?, responded_at=CURRENT_TIMESTAMP WHERE id=?`,
       [status, admin_response || null, req.member.id, Number(req.params.id)]
     );
     res.json({ ok: true });

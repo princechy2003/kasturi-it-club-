@@ -25,7 +25,7 @@ router.post('/categories', requireRole(['admin']), async (req, res, next) => {
   try {
     const name = String(req.body?.name || '').trim();
     if (!name) return res.status(400).json({ error: 'Name is required.' });
-    await pool.query('INSERT IGNORE INTO event_categories (name) VALUES (?)', [name]);
+    await pool.query('INSERT OR IGNORE INTO event_categories (name) VALUES (?)', [name]);
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -242,7 +242,7 @@ router.post('/:id/checkin', async (req, res, next) => {
     if (!userId) return res.status(400).json({ error: 'user_id is required.' });
     await pool.query(
       `INSERT INTO event_checkins (event_id, user_id, method, checked_in_by) VALUES (?, ?, 'manual', ?)
-       ON DUPLICATE KEY UPDATE checked_in_at = checked_in_at`,
+       ON CONFLICT (event_id, user_id) DO NOTHING`,
       [eventId, userId, req.member.id]
     );
     res.json({ ok: true });

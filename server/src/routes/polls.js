@@ -29,7 +29,7 @@ router.get('/', async (req, res, next) => {
              WHERE p.scope = 'club' OR (p.scope = 'subgroup' AND p.subgroup_id = ?)`;
       params.push(member.subgroup_id);
     }
-    sql += ' ORDER BY (p.status = "open") DESC, p.created_at DESC LIMIT 100';
+    sql += " ORDER BY (p.status = 'open') DESC, p.created_at DESC LIMIT 100";
     const [polls] = await pool.query(sql, params);
 
     const ids = polls.map((p) => p.id);
@@ -130,7 +130,7 @@ router.post('/:id/vote', async (req, res, next) => {
       }
       await conn.query(
         `INSERT INTO poll_votes (poll_id, user_id, option_index) VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE option_index = VALUES(option_index)`,
+         ON CONFLICT (poll_id, user_id) DO UPDATE SET option_index = excluded.option_index`,
         [pollId, req.member.id, optionIndex]
       );
     });

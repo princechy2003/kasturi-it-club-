@@ -95,7 +95,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
         const hash = await bcrypt.hash(password, 10);
         const [userResult] = await conn.query(
           `INSERT INTO users (uuid, username, password_hash, status, agreed_conduct_version, agreed_conduct_at)
-           VALUES (?, ?, ?, 'pending', ?, NOW())`,
+           VALUES (?, ?, ?, 'pending', ?, CURRENT_TIMESTAMP)`,
           [uuid, username, hash, conductVersion]
         );
         const userId = userResult.insertId;
@@ -174,7 +174,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
     const ok = user && user.status === 'active' && (await bcrypt.compare(password, user.password_hash));
 
     if (ok) {
-      await pool.query('UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = NOW() WHERE id = ?', [user.id]);
+      await pool.query('UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = CURRENT_TIMESTAMP WHERE id = ?', [user.id]);
       const token = signSession(user.id, user.token_version);
       setSessionCookie(res, token);
       const member = await loadMember(user.id);
@@ -191,7 +191,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
       const attempts = Number(user.failed_attempts) + 1;
       let lockUntil = null;
       if (attempts >= MAX_ATTEMPTS) {
-        lockUntil = new Date(Date.now() + LOCK_MINUTES * 60 * 1000);
+        lockUntil = new Date(Date.CURRENT_TIMESTAMP + LOCK_MINUTES * 60 * 1000);
       }
       await pool.query('UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?', [attempts, lockUntil, user.id]);
     }
@@ -223,7 +223,7 @@ router.post('/forgot-password', authLimiter, async (req, res, next) => {
     if (!user) return res.json(generic);
 
     const token = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + RESET_TOKEN_MINUTES * 60 * 1000);
+    const expiresAt = new Date(Date.CURRENT_TIMESTAMP + RESET_TOKEN_MINUTES * 60 * 1000);
     await pool.query(
       'INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)',
       [user.id, hashToken(token), expiresAt]
@@ -259,7 +259,7 @@ router.post('/reset-password', authLimiter, async (req, res, next) => {
     if (newPassword !== confirmPassword) return res.status(400).json({ error: 'Passwords do not match.' });
 
     const [rows] = await pool.query(
-      `SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1`,
+      `SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > CURRENT_TIMESTAMP LIMIT 1`,
       [hashToken(token)]
     );
     const reset = rows[0];
@@ -271,10 +271,10 @@ router.post('/reset-password', authLimiter, async (req, res, next) => {
         'UPDATE users SET password_hash = ?, failed_attempts = 0, locked_until = NULL, token_version = token_version + 1 WHERE id = ?',
         [newHash, reset.user_id]
       );
-      await conn.query('UPDATE password_resets SET used_at = NOW() WHERE id = ?', [reset.id]);
+      await conn.query('UPDATE password_resets SET used_at = CURRENT_TIMESTAMP WHERE id = ?', [reset.id]);
       // Any other still-outstanding reset links for this account are
       // invalidated too, so an old leaked link can't be used later.
-      await conn.query('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [reset.user_id]);
+      await conn.query('UPDATE password_resets SET used_at = CURRENT_TIMESTAMP WHERE user_id = ? AND used_at IS NULL', [reset.user_id]);
     });
 
     invalidateMemberCache(reset.user_id);

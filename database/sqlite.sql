@@ -447,6 +447,12 @@ CREATE TABLE IF NOT EXISTS member_badges (
     reason       TEXT NULL,
     UNIQUE (user_id, badge_id)) ;
 
+ALTER TABLE user_profiles ADD COLUMN subgroup_id  INTEGER NULL;
+
+ALTER TABLE user_profiles ADD COLUMN total_points INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE user_profiles ADD COLUMN current_rank_id INTEGER NULL;
+
 INSERT INTO skills (name, description) VALUES
 ('Web Development', NULL), ('App Development', NULL), ('Programming', NULL),
 ('UI/UX', NULL), ('Graphic Design', NULL), ('Video Editing', NULL),
@@ -647,6 +653,22 @@ INSERT OR IGNORE INTO code_of_conduct (id, content, version) VALUES (
   1
 );
 
+ALTER TABLE users ADD COLUMN agreed_conduct_version INTEGER NULL;
+
+ALTER TABLE users ADD COLUMN agreed_conduct_at TEXT NULL;
+
+ALTER TABLE member_fees ADD COLUMN collected_by INTEGER NULL;
+
+ALTER TABLE member_fees ADD COLUMN collected_at TEXT NULL;
+
+ALTER TABLE member_fees ADD COLUMN accepted_by INTEGER NULL;
+
+ALTER TABLE member_fees ADD COLUMN accepted_at TEXT NULL;
+
+ALTER TABLE user_profiles ADD COLUMN recruited_by TEXT NULL;
+
+ALTER TABLE user_profiles ADD COLUMN last_announcements_seen_at TEXT NULL;
+
 CREATE TABLE IF NOT EXISTS officer_assistants (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
     officer_role     TEXT NOT NULL,
@@ -654,6 +676,14 @@ CREATE TABLE IF NOT EXISTS officer_assistants (
     assigned_by      INTEGER NOT NULL,
     created_at       TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (officer_role)) ;
+
+ALTER TABLE subgroups ADD COLUMN meeting_link TEXT NULL;
+
+ALTER TABLE subgroups ADD COLUMN meeting_schedule TEXT NULL;
+
+ALTER TABLE club_settings ADD COLUMN core_meeting_link TEXT NULL;
+
+ALTER TABLE club_settings ADD COLUMN core_meeting_schedule TEXT NULL;
 
 CREATE TABLE IF NOT EXISTS polls (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -793,6 +823,10 @@ CREATE TABLE IF NOT EXISTS password_resets (
     created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (token_hash)) ;
 
+ALTER TABLE audit_logs ADD COLUMN details TEXT NULL;
+
+ALTER TABLE audit_logs ADD COLUMN actor_role TEXT NULL;
+
 CREATE TABLE IF NOT EXISTS membership_types (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     name                TEXT NOT NULL,
@@ -807,6 +841,14 @@ CREATE TABLE IF NOT EXISTS membership_types (
     updated_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (name)
 ) ;
+
+ALTER TABLE user_profiles ADD COLUMN membership_type_id INTEGER NULL;
+
+ALTER TABLE user_profiles ADD COLUMN membership_start_date DATE NULL;
+
+ALTER TABLE user_profiles ADD COLUMN membership_expiry_date DATE NULL;
+
+ALTER TABLE user_profiles ADD COLUMN membership_status TEXT NOT NULL DEFAULT 'active';
 
 CREATE TABLE IF NOT EXISTS membership_renewals (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -874,11 +916,17 @@ CREATE TABLE IF NOT EXISTS project_team_members (
     joined_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (team_id, user_id)) ;
 
+ALTER TABLE tasks ADD COLUMN project_team_id INTEGER NULL;
+
+ALTER TABLE events ADD COLUMN project_team_id INTEGER NULL;
+
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r CROSS JOIN permissions p
 WHERE r.name IN ('vice_president','group_leader','president')
   AND p.name = 'teams.create'
   AND NOT EXISTS (SELECT 1 FROM role_permissions rp WHERE rp.role_id = r.id AND rp.permission_id = p.id);
+
+ALTER TABLE club_settings ADD COLUMN max_co_leaders INTEGER NOT NULL DEFAULT 2;
 
 CREATE TABLE IF NOT EXISTS delegations (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -913,6 +961,22 @@ CREATE TABLE IF NOT EXISTS event_categories (
 
 INSERT OR IGNORE INTO event_categories (name) VALUES
 ('Workshop'), ('Seminar'), ('Competition'), ('Social'), ('Meeting'), ('Other');
+
+ALTER TABLE events ADD COLUMN category_id INTEGER NULL;
+
+ALTER TABLE events ADD COLUMN event_type TEXT NOT NULL DEFAULT 'physical';
+
+ALTER TABLE events ADD COLUMN registration_deadline TEXT NULL;
+
+ALTER TABLE events ADD COLUMN requires_approval INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE events ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'not_required';
+
+ALTER TABLE events ADD COLUMN fee_amount REAL NULL;
+
+ALTER TABLE events ADD COLUMN budget_amount REAL NULL;
+
+ALTER TABLE event_rsvps ADD COLUMN fee_status TEXT NOT NULL DEFAULT 'not_required';
 
 CREATE TABLE IF NOT EXISTS event_feedback (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,

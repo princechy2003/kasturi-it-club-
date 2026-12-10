@@ -53,19 +53,19 @@ router.get('/', requireLogin, async (req, res, next) => {
     }
 
     const [[{ upcomingCount }]] = await pool.query(
-      "SELECT COUNT(*) AS upcomingCount FROM events WHERE status = 'published' AND starts_at >= NOW()"
+      "SELECT COUNT(*) AS upcomingCount FROM events WHERE status = 'published' AND starts_at >= CURRENT_TIMESTAMP"
     );
     const [nextEventRows] = await pool.query(
       `SELECT title, starts_at, location, is_online FROM events
-       WHERE status = 'published' AND starts_at >= NOW() ORDER BY starts_at ASC LIMIT 1`
+       WHERE status = 'published' AND starts_at >= CURRENT_TIMESTAMP ORDER BY starts_at ASC LIMIT 1`
     );
     const [[{ candidacyOpenCount }]] = await pool.query(
       'SELECT COUNT(*) AS candidacyOpenCount FROM elections WHERE candidacy_open = 1'
     );
     const [pinnedRows] = await pool.query(
       `SELECT * FROM announcements
-       WHERE is_pinned = 1 AND published_at IS NOT NULL AND published_at <= NOW()
-         AND (expires_at IS NULL OR expires_at > NOW())
+       WHERE is_pinned = 1 AND published_at IS NOT NULL AND published_at <= CURRENT_TIMESTAMP
+         AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
        ORDER BY published_at DESC LIMIT 1`
     );
 
@@ -76,8 +76,8 @@ router.get('/', requireLogin, async (req, res, next) => {
     if (member.roles.some((r) => r === 'admin' || r === 'officer')) audiences.push('officers');
     const [[unreadRow]] = await pool.query(
       `SELECT COUNT(*) AS unread FROM announcements
-       WHERE published_at IS NOT NULL AND published_at <= NOW()
-         AND (expires_at IS NULL OR expires_at > NOW())
+       WHERE published_at IS NOT NULL AND published_at <= CURRENT_TIMESTAMP
+         AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
          AND audience IN (${audiences.map(() => '?').join(',')})
          AND (? IS NULL OR published_at > ?)`,
       [...audiences, member.last_announcements_seen_at || null, member.last_announcements_seen_at || null]

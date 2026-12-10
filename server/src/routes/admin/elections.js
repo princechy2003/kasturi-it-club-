@@ -289,7 +289,7 @@ router.post('/candidates/:candidateId/statements', async (req, res, next) => {
     await pool.query(
       `INSERT INTO candidate_statements (candidate_id, section_key, section_label, content, display_order)
        VALUES (?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE section_label=VALUES(section_label), content=VALUES(content), display_order=VALUES(display_order)`,
+       ON CONFLICT (candidate_id, section_key) DO UPDATE SET section_label=excluded.section_label, content=excluded.content, display_order=excluded.display_order`,
       [candidateId, section_key, section_label, content, Number(display_order || 0)]
     );
     res.json({ ok: true });
@@ -313,7 +313,7 @@ router.post('/:id/voters/init', async (req, res, next) => {
   try {
     const electionId = Number(req.params.id);
     await pool.query(
-      `INSERT IGNORE INTO election_voters (election_id, user_id)
+      `INSERT OR IGNORE INTO election_voters (election_id, user_id)
        SELECT ?, id FROM users WHERE status = 'active'`,
       [electionId]
     );

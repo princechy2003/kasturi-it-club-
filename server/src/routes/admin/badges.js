@@ -63,7 +63,7 @@ router.post('/:id/award', async (req, res, next) => {
     if (!userId) return res.status(400).json({ error: 'user_id is required.' });
     await pool.query(
       `INSERT INTO member_badges (user_id, badge_id, awarded_by, reason) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE reason = VALUES(reason)`,
+       ON CONFLICT (user_id, badge_id) DO UPDATE SET reason = excluded.reason`,
       [userId, badgeId, req.member.id, reason]
     );
     res.json({ ok: true });

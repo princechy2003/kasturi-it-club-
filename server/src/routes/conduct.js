@@ -20,7 +20,7 @@ router.put('/', requireLogin, requireRole(['admin', 'president']), async (req, r
     if (!content) return res.status(400).json({ error: 'Content is required.' });
     await pool.query(
       `INSERT INTO code_of_conduct (id, content, version, updated_by) VALUES (1, ?, 1, ?)
-       ON DUPLICATE KEY UPDATE content = VALUES(content), version = version + 1, updated_by = VALUES(updated_by)`,
+       ON CONFLICT (id) DO UPDATE SET content = excluded.content, version = version + 1, updated_by = excluded.updated_by`,
       [content, req.member.id]
     );
     res.json({ ok: true });

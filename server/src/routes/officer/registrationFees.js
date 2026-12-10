@@ -84,7 +84,7 @@ router.post('/:id/accept', requireRole(['admin', 'treasurer', 'co_treasurer']), 
 router.post('/:id/force-paid', requireRole(['admin']), async (req, res, next) => {
   try {
     const feeId = Number(req.params.id);
-    await pool.query("UPDATE member_fees SET status='paid', accepted_by=?, accepted_at=NOW(), paid_date=CURDATE() WHERE id=?", [
+    await pool.query("UPDATE member_fees SET status='paid', accepted_by=?, accepted_at=CURRENT_TIMESTAMP, paid_date=CURRENT_DATE WHERE id=?", [
       req.member.id,
       feeId,
     ]);

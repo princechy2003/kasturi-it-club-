@@ -29,7 +29,7 @@ export async function setMemberSkill(pool, userId, skillId, level, isPrimary) {
     }
     await conn.query(
       `INSERT INTO member_skills (user_id, skill_id, level, is_primary) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE level = VALUES(level), is_primary = VALUES(is_primary)`,
+       ON CONFLICT (user_id, skill_id) DO UPDATE SET level = excluded.level, is_primary = excluded.is_primary`,
       [userId, skillId, level, isPrimary ? 1 : 0]
     );
   });
@@ -174,7 +174,7 @@ export async function myTasks(conn, userId) {
     `SELECT t.*, p.full_name AS assigned_by_name
      FROM tasks t LEFT JOIN user_profiles p ON p.user_id = t.assigned_by
      WHERE t.assigned_to = ?
-     ORDER BY FIELD(t.status,'pending','in_progress','completed','cancelled'), t.due_date IS NULL, t.due_date ASC`,
+     ORDER BY CASE t.status WHEN 'pending' THEN 0 WHEN 'in_progress' THEN 1 WHEN 'completed' THEN 2 WHEN 'cancelled' THEN 3 ELSE 4 END, t.due_date IS NULL, t.due_date ASC`,
     [userId]
   );
   return rows;
@@ -242,7 +242,7 @@ export async function officerSignature(conn, role) {
 export async function setOfficerSignature(pool, role, userId, imagePath, updatedBy) {
   await pool.query(
     `INSERT INTO officer_signatures (role, user_id, image_path, updated_by) VALUES (?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), image_path = VALUES(image_path), updated_by = VALUES(updated_by)`,
+     ON CONFLICT (role) DO UPDATE SET user_id = excluded.user_id, image_path = excluded.image_path, updated_by = excluded.updated_by`,
     [role, userId, imagePath, updatedBy]
   );
 }
@@ -282,13 +282,13 @@ export async function updateLetter(pool, id, subject, recipient, body, signatory
 export async function finalizeLetter(pool, id) {
   const year = new Date().getFullYear();
   const [countRows] = await pool.query(
-    "SELECT COUNT(*) AS c FROM letters WHERE status = 'finalized' AND YEAR(finalized_at) = ?",
-    [year]
+    "SELECT COUNT(*) AS c FROM letters WHERE status = 'finalized' AND strftime('%Y', finalized_at) = ?",
+    [String(year)]
   );
   const seq = Number(countRows[0].c) + 1;
   const refNo = `KITC/${year}/${String(seq).padStart(3, '0')}`;
   const [result] = await pool.query(
-    "UPDATE letters SET status='finalized', reference_no=?, finalized_at=NOW() WHERE id=? AND status='draft'",
+    "UPDATE letters SET status='finalized', reference_no=?, finalized_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'",
     [refNo, id]
   );
   if (result.affectedRows === 0) return null;
@@ -316,8 +316,8 @@ export async function visibleAnnouncements(conn, roles) {
   const placeholders = audiences.map(() => '?').join(',');
   const [rows] = await conn.query(
     `SELECT * FROM announcements
-     WHERE published_at IS NOT NULL AND published_at <= NOW()
-       AND (expires_at IS NULL OR expires_at > NOW())
+     WHERE published_at IS NOT NULL AND published_at <= CURRENT_TIMESTAMP
+       AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
        AND audience IN (${placeholders})
      ORDER BY is_pinned DESC, published_at DESC`,
     audiences

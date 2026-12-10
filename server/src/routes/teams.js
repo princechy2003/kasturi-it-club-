@@ -19,12 +19,12 @@ router.get('/', async (req, res, next) => {
                   tm.team_role AS my_role
            FROM project_teams t
            LEFT JOIN project_team_members tm ON tm.team_id = t.id AND tm.user_id = ?
-           ORDER BY FIELD(t.status,'active','completed','archived'), t.start_date DESC`
+           ORDER BY CASE t.status WHEN 'active' THEN 0 WHEN 'completed' THEN 1 WHEN 'archived' THEN 2 ELSE 3 END, t.start_date DESC`
         : `SELECT t.*, (SELECT COUNT(*) FROM project_team_members m WHERE m.team_id = t.id) AS member_count,
                   tm.team_role AS my_role
            FROM project_teams t
            JOIN project_team_members tm ON tm.team_id = t.id AND tm.user_id = ?
-           ORDER BY FIELD(t.status,'active','completed','archived'), t.start_date DESC`,
+           ORDER BY CASE t.status WHEN 'active' THEN 0 WHEN 'completed' THEN 1 WHEN 'archived' THEN 2 ELSE 3 END, t.start_date DESC`,
       [member.id]
     );
     res.json({ teams, can_create: member.roles.includes('admin') || member.permissions.includes('teams.create') });
@@ -84,7 +84,7 @@ router.get('/:id', async (req, res, next) => {
     const [roster] = await pool.query(
       `SELECT tm.user_id, tm.team_role, tm.joined_at, p.full_name, p.member_id, p.photo_path
        FROM project_team_members tm JOIN user_profiles p ON p.user_id = tm.user_id
-       WHERE tm.team_id = ? ORDER BY FIELD(tm.team_role,'leader','assistant_leader','member'), p.full_name`,
+       WHERE tm.team_id = ? ORDER BY CASE tm.team_role WHEN 'leader' THEN 0 WHEN 'assistant_leader' THEN 1 WHEN 'member' THEN 2 ELSE 3 END, p.full_name`,
       [teamId]
     );
 
@@ -154,7 +154,7 @@ router.post('/:id/members', async (req, res, next) => {
     const userId = Number(req.body?.user_id);
     if (!userId) return res.status(400).json({ error: 'user_id is required.' });
 
-    await pool.query('INSERT IGNORE INTO project_team_members (team_id, user_id, team_role) VALUES (?, ?, ?)', [
+    await pool.query('INSERT OR IGNORE INTO project_team_members (team_id, user_id, team_role) VALUES (?, ?, ?)', [
       teamId,
       userId,
       'member',
@@ -226,7 +226,7 @@ router.get('/:id/tasks', async (req, res, next) => {
        JOIN user_profiles p ON p.user_id = t.assigned_to
        LEFT JOIN user_profiles ab ON ab.user_id = t.assigned_by
        WHERE t.project_team_id = ?
-       ORDER BY FIELD(t.status,'pending','in_progress','completed','cancelled'), t.due_date IS NULL, t.due_date ASC`,
+       ORDER BY CASE t.status WHEN 'pending' THEN 0 WHEN 'in_progress' THEN 1 WHEN 'completed' THEN 2 WHEN 'cancelled' THEN 3 ELSE 4 END, t.due_date IS NULL, t.due_date ASC`,
       [teamId]
     );
     res.json({ tasks });

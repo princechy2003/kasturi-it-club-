@@ -35,7 +35,7 @@ async function syncRanksForUser(conn, userId, actingAdminId = null) {
     if (Number(rank.auto_approve) === 1) {
       await conn.query(
         `INSERT INTO member_ranks (user_id, rank_id, points_at_evaluation, status, approved_at, approved_by)
-         VALUES (?, ?, ?, 'approved', NOW(), ?)`,
+         VALUES (?, ?, ?, 'approved', CURRENT_TIMESTAMP, ?)`,
         [userId, rank.id, total, actingAdminId]
       );
     } else {
@@ -95,7 +95,7 @@ export async function approveRank(pool, memberRankId, approvedBy) {
     const mr = rows[0];
     if (!mr || mr.status !== 'eligible') return false;
     affectedUserId = mr.user_id;
-    await conn.query("UPDATE member_ranks SET status = 'approved', approved_at = NOW(), approved_by = ? WHERE id = ?", [
+    await conn.query("UPDATE member_ranks SET status = 'approved', approved_at = CURRENT_TIMESTAMP, approved_by = ? WHERE id = ?", [
       approvedBy,
       memberRankId,
     ]);

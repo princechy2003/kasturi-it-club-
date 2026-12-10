@@ -85,7 +85,7 @@ router.post('/:id/rsvp', requireLogin, async (req, res, next) => {
         const feeStatus = event.fee_amount != null ? 'pending' : 'not_required';
         await conn.query(
           `INSERT INTO event_rsvps (event_id, user_id, status, fee_status) VALUES (?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE status = VALUES(status), fee_status = VALUES(fee_status), rsvp_at = CURRENT_TIMESTAMP`,
+           ON CONFLICT (event_id, user_id) DO UPDATE SET status = excluded.status, fee_status = excluded.fee_status, rsvp_at = CURRENT_TIMESTAMP`,
           [eventId, req.member.id, newStatus, feeStatus]
         );
       });
@@ -132,7 +132,7 @@ router.post('/:id/feedback', requireLogin, async (req, res, next) => {
 
     await pool.query(
       `INSERT INTO event_feedback (event_id, user_id, rating, comment) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE rating = VALUES(rating), comment = VALUES(comment)`,
+       ON CONFLICT (event_id, user_id) DO UPDATE SET rating = excluded.rating, comment = excluded.comment`,
       [eventId, req.member.id, rating, req.body?.comment ? String(req.body.comment).trim().slice(0, 1000) : null]
     );
     res.json({ ok: true });

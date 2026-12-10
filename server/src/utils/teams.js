@@ -64,7 +64,7 @@ export async function teamReport(pool, teamId) {
     [teamId]
   );
   const [upcomingEvents] = await pool.query(
-    `SELECT id, uuid, title, starts_at FROM events WHERE project_team_id = ? AND starts_at >= NOW() ORDER BY starts_at ASC LIMIT 5`,
+    `SELECT id, uuid, title, starts_at FROM events WHERE project_team_id = ? AND starts_at >= CURRENT_TIMESTAMP ORDER BY starts_at ASC LIMIT 5`,
     [teamId]
   );
 

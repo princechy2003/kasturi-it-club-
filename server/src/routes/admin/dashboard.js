@@ -14,7 +14,7 @@ router.get('/', async (req, res, next) => {
       "SELECT COUNT(*) AS pendingCandidates FROM candidates WHERE application_status = 'self_pending'"
     );
     const [[{ upcomingEvents }]] = await pool.query(
-      "SELECT COUNT(*) AS upcomingEvents FROM events WHERE status = 'published' AND starts_at >= NOW()"
+      "SELECT COUNT(*) AS upcomingEvents FROM events WHERE status = 'published' AND starts_at >= CURRENT_TIMESTAMP"
     );
     const [[{ newSuggestions }]] = await pool.query("SELECT COUNT(*) AS newSuggestions FROM suggestions WHERE status = 'new'");
     const [[{ pendingRanks }]] = await pool.query("SELECT COUNT(*) AS pendingRanks FROM member_ranks WHERE status = 'eligible'");

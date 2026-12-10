@@ -21,9 +21,9 @@ router.put('/', async (req, res, next) => {
     await pool.query(
       `INSERT INTO club_settings (id, club_name, tagline, college_name, primary_color, core_meeting_link, core_meeting_schedule, max_co_leaders)
        VALUES (1, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE club_name=VALUES(club_name), tagline=VALUES(tagline), college_name=VALUES(college_name),
-         primary_color=VALUES(primary_color), core_meeting_link=VALUES(core_meeting_link), core_meeting_schedule=VALUES(core_meeting_schedule),
-         max_co_leaders=VALUES(max_co_leaders)`,
+       ON CONFLICT (id) DO UPDATE SET club_name=excluded.club_name, tagline=excluded.tagline, college_name=excluded.college_name,
+         primary_color=excluded.primary_color, core_meeting_link=excluded.core_meeting_link, core_meeting_schedule=excluded.core_meeting_schedule,
+         max_co_leaders=excluded.max_co_leaders`,
       [
         club_name || 'IT Club Platform',
         tagline || null,

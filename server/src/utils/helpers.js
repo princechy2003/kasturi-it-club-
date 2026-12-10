@@ -122,7 +122,7 @@ export async function memberIdInsertWithRetry(conn, insertFn, prefix = 'KITC', y
 
 export function isLocked(lockedUntil) {
   if (!lockedUntil) return false;
-  return new Date(lockedUntil).getTime() > Date.now();
+  return new Date(lockedUntil).getTime() > Date.CURRENT_TIMESTAMP;
 }
 
 /** Reads MEMBER_PROFILE_FIELDS out of a body-shaped object; list fields validated against profile_options. */

@@ -84,7 +84,7 @@ router.post('/:id/members', async (req, res, next) => {
     const userId = Number(req.body?.user_id);
     if (!userId) return res.status(400).json({ error: 'user_id is required.' });
     await withTransaction(async (conn) => {
-      await conn.query('UPDATE subgroup_members SET left_at = NOW() WHERE user_id = ? AND left_at IS NULL', [userId]);
+      await conn.query('UPDATE subgroup_members SET left_at = CURRENT_TIMESTAMP WHERE user_id = ? AND left_at IS NULL', [userId]);
       await conn.query('INSERT INTO subgroup_members (subgroup_id, user_id) VALUES (?, ?)', [subgroupId, userId]);
       await conn.query('UPDATE user_profiles SET subgroup_id = ? WHERE user_id = ?', [subgroupId, userId]);
     });
@@ -101,7 +101,7 @@ router.delete('/:id/members/:userId', async (req, res, next) => {
   try {
     const userId = Number(req.params.userId);
     await withTransaction(async (conn) => {
-      await conn.query('UPDATE subgroup_members SET left_at = NOW() WHERE subgroup_id = ? AND user_id = ? AND left_at IS NULL', [
+      await conn.query('UPDATE subgroup_members SET left_at = CURRENT_TIMESTAMP WHERE subgroup_id = ? AND user_id = ? AND left_at IS NULL', [
         Number(req.params.id),
         userId,
       ]);

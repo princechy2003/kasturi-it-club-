@@ -20,8 +20,8 @@ router.get('/summary', async (req, res, next) => {
 
     const [[countRow]] = await pool.query(
       `SELECT COUNT(*) AS unread FROM announcements
-       WHERE published_at IS NOT NULL AND published_at <= NOW()
-         AND (expires_at IS NULL OR expires_at > NOW())
+       WHERE published_at IS NOT NULL AND published_at <= CURRENT_TIMESTAMP
+         AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
          AND audience IN (${placeholders})
          AND (? IS NULL OR published_at > ?)`,
       [...audiences, member.last_announcements_seen_at || null, member.last_announcements_seen_at || null]
@@ -35,7 +35,7 @@ router.get('/summary', async (req, res, next) => {
 
 router.post('/announcements/seen', async (req, res, next) => {
   try {
-    await pool.query('UPDATE user_profiles SET last_announcements_seen_at = NOW() WHERE user_id = ?', [req.member.id]);
+    await pool.query('UPDATE user_profiles SET last_announcements_seen_at = CURRENT_TIMESTAMP WHERE user_id = ?', [req.member.id]);
     // The cached member row carries the old mark, so drop it or the badge
     // would stay lit for up to 30 seconds after the member read the page.
     invalidateMemberCache(req.member.id);

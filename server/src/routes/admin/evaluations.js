@@ -128,7 +128,7 @@ router.post('/templates/:id/assign-all', async (req, res, next) => {
       for (const ev of evaluators) {
         for (const c of candidates) {
           const [result] = await conn.query(
-            `INSERT IGNORE INTO evaluation_assignments (election_id, template_id, evaluator_id, candidate_id, position_id)
+            `INSERT OR IGNORE INTO evaluation_assignments (election_id, template_id, evaluator_id, candidate_id, position_id)
              VALUES (?, ?, ?, ?, ?)`,
             [template.election_id, templateId, ev.id, c.id, c.position_id]
           );

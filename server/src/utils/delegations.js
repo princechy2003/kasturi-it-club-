@@ -1,7 +1,7 @@
 import { withTransaction } from '../db.js';
 
 /** SQL fragment for "this delegation is in its active date window right now" — reused everywhere so the definition can't drift between call sites. */
-const DATE_WINDOW_SQL = '(start_date IS NULL OR start_date <= CURDATE()) AND (end_date IS NULL OR end_date >= CURDATE())';
+const DATE_WINDOW_SQL = '(start_date IS NULL OR start_date <= CURRENT_DATE) AND (end_date IS NULL OR end_date >= CURRENT_DATE)';
 
 /**
  * Officer roles this user currently holds *through delegation* (not
@@ -83,7 +83,7 @@ export async function revokeDelegation(pool, id) {
 // file, so importing it back would make a cycle.)
 export async function approveDelegation(pool, id, approverId) {
   await pool.query(
-    "UPDATE delegations SET status = 'active', approved_by = ?, approved_at = NOW() WHERE id = ? AND status = 'pending'",
+    "UPDATE delegations SET status = 'active', approved_by = ?, approved_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'",
     [approverId, id]
   );
 }
