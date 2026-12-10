@@ -17,7 +17,9 @@ import {
 
 const router = Router();
 
-const BRANDING_DIR = path.resolve(process.cwd(), '../server-uploads/branding');
+const BRANDING_DIR = process.env.DATA_DIR
+  ? path.join(process.env.DATA_DIR, 'uploads', 'branding')
+  : path.resolve(process.cwd(), '../server-uploads/branding');
 fs.mkdirSync(BRANDING_DIR, { recursive: true });
 const upload = multer({
   storage: multer.diskStorage({

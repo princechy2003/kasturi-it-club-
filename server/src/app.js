@@ -70,7 +70,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api', apiLimiter);
 
 // Serve uploaded photos (candidate/member/branding images).
-const uploadsRoot = path.resolve(process.cwd(), '../server-uploads');
+const uploadsRoot = process.env.DATA_DIR
+  ? path.join(process.env.DATA_DIR, 'uploads')
+  : path.resolve(process.cwd(), '../server-uploads');
 fs.mkdirSync(path.join(uploadsRoot, 'candidates'), { recursive: true });
 fs.mkdirSync(path.join(uploadsRoot, 'branding'), { recursive: true });
 app.use('/uploads/candidates', express.static(path.join(uploadsRoot, 'candidates')));

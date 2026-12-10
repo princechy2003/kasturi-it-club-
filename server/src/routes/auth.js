@@ -30,7 +30,9 @@ const router = Router();
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 10;
 
-const UPLOAD_DIR = path.resolve(process.cwd(), '../server-uploads/candidates');
+const UPLOAD_DIR = process.env.DATA_DIR
+  ? path.join(process.env.DATA_DIR, 'uploads', 'candidates')
+  : path.resolve(process.cwd(), '../server-uploads/candidates');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const upload = multer({
   storage: multer.diskStorage({

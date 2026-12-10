@@ -18,8 +18,8 @@ if (useSqlite) {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = OFF');
 
-  const tableCount = db.prepare("SELECT count(*) AS c FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get().c;
-  if (tableCount === 0) {
+  const hasUsers = db.prepare("SELECT count(*) AS c FROM sqlite_master WHERE type='table' AND name='users'").get().c;
+  if (!hasUsers) {
     const candidates = [
       path.resolve(process.cwd(), '..', 'database', 'sqlite.sql'),
       path.resolve(process.cwd(), 'database', 'sqlite.sql'),
