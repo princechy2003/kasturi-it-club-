@@ -29,9 +29,10 @@ if (process.env.NODE_ENV === 'production') {
   }
 }
 
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`Kasturi IT Club Platform API listening on http://localhost:${PORT}`);
+const PORT = Number(process.env.PORT || 4000);
+const HOST = process.env.HOST || '0.0.0.0';
+app.listen(PORT, HOST, () => {
+  console.log(`Kasturi IT Club Platform API listening on http://${HOST}:${PORT}`);
 });
 
 // A registration fee with no amount is a silent trap: every new member

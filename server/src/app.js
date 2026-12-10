@@ -120,6 +120,18 @@ app.use('/api/officer/minutes', officerMinutesRoutes);
 app.use('/api/officer/registration-fees', officerRegistrationFeesRoutes);
 app.use('/api/officer/directory', officerDirectoryRoutes);
 
+// Serve the built client when it is shipped next to the server (Embarko deploy).
+const staticRoot = path.resolve(process.cwd(), 'public');
+if (fs.existsSync(staticRoot)) {
+  app.use(express.static(staticRoot));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+    const indexFile = path.join(staticRoot, 'index.html');
+    if (fs.existsSync(indexFile)) return res.sendFile(indexFile);
+    next();
+  });
+}
+
 // 404
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 

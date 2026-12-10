@@ -22,3 +22,7 @@ yarn-error.log*
 
 # OS noise
 .DS_Store
+
+# SQLite data (Embarko / local SQLite mode)
+data/
+server/data/
