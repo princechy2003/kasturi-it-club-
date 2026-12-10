@@ -21,8 +21,13 @@ router.get('/', requireLogin, async (req, res, next) => {
     const [checkins] = await pool.query('SELECT event_id FROM event_checkins WHERE user_id = ?', [req.member.id]);
     const checkedInEvents = new Set(checkins.map((c) => c.event_id));
 
-    const [feedbackRows] = await pool.query('SELECT event_id FROM event_feedback WHERE user_id = ?', [req.member.id]);
+    const [feedbackRows] = await pool.query(
+      'SELECT event_id, rating, comment FROM event_feedback WHERE user_id = ?',
+      [req.member.id]
+    );
     const feedbackGiven = new Set(feedbackRows.map((f) => f.event_id));
+    const myFeedbackByEvent = {};
+    for (const f of feedbackRows) myFeedbackByEvent[f.event_id] = { rating: f.rating, comment: f.comment };
 
     const shaped = [];
     for (const ev of events) {
@@ -40,6 +45,7 @@ router.get('/', requireLogin, async (req, res, next) => {
         checkin_token: myRsvp?.status === 'going' && !checkedIn ? generateCheckinToken(ev.id, req.member.id, QR_SECRET) : null,
         registration_closed: registrationClosed,
         feedback_given: feedbackGiven.has(ev.id),
+        my_feedback: myFeedbackByEvent[ev.id] || null,
         event_ended: new Date(ev.ends_at || ev.starts_at) < new Date(),
       });
     }

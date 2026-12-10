@@ -349,6 +349,19 @@ function EventReportModal({ eventId, onClose }) {
         {data.feedback.count} response{data.feedback.count === 1 ? '' : 's'}
         {data.feedback.average_rating != null ? ` · average rating ${data.feedback.average_rating}/5` : ''}
       </p>
+      {(data.feedback.responses || []).map((f, i) => (
+        <div key={i} className="list-row">
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 600, fontSize: 14 }}>
+              {f.full_name} · {f.rating}/5
+            </div>
+            <div className="muted">{f.comment || 'No comment.'}</div>
+            <div className="muted" style={{ fontSize: 11 }}>
+              {new Date(f.created_at).toLocaleDateString()}
+            </div>
+          </div>
+        </div>
+      ))}
     </Modal>
   );
 }

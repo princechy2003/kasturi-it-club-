@@ -94,7 +94,15 @@ export default function Events() {
             </button>
           )}
           {ev.event_ended && ev.feedback_given && (
-            <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>Thanks for your feedback!</p>
+            <div style={{ marginTop: 10 }}>
+              <p className="muted" style={{ margin: 0, fontSize: 12 }}>
+                Your feedback: {ev.my_feedback?.rating}/5
+                {ev.my_feedback?.comment ? ` — “${ev.my_feedback.comment}”` : ''}
+              </p>
+              <button className="btn btn-sm btn-outline" style={{ marginTop: 8 }} onClick={() => setGivingFeedback(ev.id)}>
+                Edit Feedback
+              </button>
+            </div>
           )}
         </div>
       ))}
@@ -119,6 +127,20 @@ function FeedbackModal({ eventId, onClose, onDone }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Start from what the member already sent, so editing shows their old words.
+  useEffect(() => {
+    api
+      .get('/events')
+      .then((d) => {
+        const ev = d.events.find((e) => e.id === eventId);
+        if (ev?.my_feedback) {
+          setRating(ev.my_feedback.rating || 5);
+          setComment(ev.my_feedback.comment || '');
+        }
+      })
+      .catch(() => {});
+  }, [eventId]);
+
   async function submit() {
     setBusy(true);
     setError('');
@@ -135,6 +157,9 @@ function FeedbackModal({ eventId, onClose, onDone }) {
   return (
     <Modal title="Event Feedback" onClose={onClose}>
       {error && <div className="alert alert-error">{error}</div>}
+      <p className="muted" style={{ marginTop: 0 }}>
+        Your answers are saved, so you can change them later.
+      </p>
       <div className="field">
         <label>Rating</label>
         <div style={{ display: 'flex', gap: 6 }}>

@@ -20,6 +20,14 @@ export async function eventReport(pool, eventId) {
     'SELECT COUNT(*) AS n, AVG(rating) AS avg_rating FROM event_feedback WHERE event_id = ?',
     [eventId]
   );
+  // What members wrote, so the club can read it later and not only the score.
+  const [feedbackRows] = await pool.query(
+    `SELECT f.rating, f.comment, f.created_at, p.full_name, p.member_id
+     FROM event_feedback f JOIN user_profiles p ON p.user_id = f.user_id
+     WHERE f.event_id = ?
+     ORDER BY f.created_at DESC LIMIT 200`,
+    [eventId]
+  );
 
   const going = Number(rsvpCounts.going) || 0;
   const checkins = Number(checkinCount.n) || 0;
@@ -40,6 +48,7 @@ export async function eventReport(pool, eventId) {
     feedback: {
       count: Number(feedback.n) || 0,
       average_rating: feedback.avg_rating != null ? Math.round(Number(feedback.avg_rating) * 10) / 10 : null,
+      responses: feedbackRows,
     },
   };
 }
