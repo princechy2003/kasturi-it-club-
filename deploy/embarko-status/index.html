@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasturi IT Club — Platform Status</title>
+<style>
+  :root {
+    --teal-900: #0b3d3a;
+    --teal-700: #0f5c56;
+    --teal-600: #127a70;
+    --teal-400: #38b2a3;
+    --ink: #16211f;
+    --ink-500: #5b6b68;
+    --line: #dfe7e5;
+    --bg: #f6faf9;
+    --card: #ffffff;
+    --amber: #b45309;
+    --green: #157347;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px 64px; }
+  header {
+    background: linear-gradient(135deg, var(--teal-900), var(--teal-600));
+    color: #fff;
+    padding: 44px 18px 40px;
+    margin-bottom: 26px;
+  }
+  header .inner { max-width: 980px; margin: 0 auto; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 11px; opacity: .8; margin: 0 0 8px; }
+  h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; }
+  header p { margin: 0; max-width: 62ch; opacity: .93; }
+  h2 { font-size: 20px; margin: 34px 0 12px; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  p.muted, .muted { color: var(--ink-500); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(11, 61, 58, .05);
+  }
+  .card .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .tag.live { background: #e3f5ef; color: var(--green); }
+  .tag.todo { background: #fdf0e0; color: var(--amber); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+  th { background: #eef6f4; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal-700); }
+  tr:last-child td { border-bottom: none; }
+  ol, ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .note {
+    border-left: 4px solid var(--teal-400);
+    background: #eef8f6;
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin: 16px 0;
+  }
+  .warn { border-left-color: var(--amber); background: #fdf6ec; }
+  code { background: #eef2f1; padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  footer { margin-top: 40px; font-size: 13px; color: var(--ink-500); border-top: 1px solid var(--line); padding-top: 14px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin-bottom: 12px; }
+  .steps li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: 1px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--teal-600); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="eyebrow">Kasturi IT Club · IT Core</p>
+    <h1>Platform status and guide</h1>
+    <p>A short report on what the club site does today, who can use which part, how to run a workshop with it, and what is still to build. Keep this link for the officer team.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h2>1. What works today</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Today card</h3>
+      <p class="muted">First thing on the home page. Shows the next event, an open election you have not voted in, unread notices, a membership fee that is due, and open tasks with the earliest due date.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Events, RSVP and feedback</h3>
+      <p class="muted">Members press "I'm Going". Staff check people in at the door. After the event, members give a rating and a comment. Staff read every answer in the event report.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Points, ranks and badges</h3>
+      <p class="muted">Staff award points. Ranks move on their own when a member has enough points. Badges are given by hand.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Membership and fees</h3>
+      <p class="muted">Membership type, start date, expiry date and grace period. Registration fees with accept, collect and a receipt.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Elections and surveys</h3>
+      <p class="muted">Open an election, add posts and candidates, collect votes, close it. Surveys work the same way.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Tasks</h3>
+      <p class="muted">An officer gives a task to a member with a priority and a due date. The member sees it on the Today card and marks it done.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Notices</h3>
+      <p class="muted">Staff post a notice for members or officers. Pinned notices sit at the top. The unread count shows in the menu.</p>
+    </div>
+    <div class="card">
+      <span class="tag live">LIVE</span>
+      <h3>Safety and records</h3>
+      <p class="muted">Login sessions can be revoked. Money and election changes are written to an audit log. Nightly backups are scripted.</p>
+    </div>
+  </div>
+
+  <h2>2. The nine officer seats</h2>
+  <p class="muted">Five seats plus four co- roles. A co- role keeps its own title and gets the same tools as the seat it supports.</p>
+  <table>
+    <thead>
+      <tr><th>Person</th><th>Role in the site</th><th>Main pages</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>President</td><td><code>president</code></td><td>Admin dashboard, Events, Notices, Meeting Minutes, Letters, Treasury (view), Officers</td></tr>
+      <tr><td>Vice President</td><td><code>vice_president</code></td><td>Admin dashboard, Subgroups, Events, Treasury (view), Registration Fees</td></tr>
+      <tr><td>Co-Vice President</td><td><code>co_vice_president</code></td><td>Same as the Vice President</td></tr>
+      <tr><td>General Secretary</td><td><code>secretary</code></td><td>Members, Membership, Letters, Minutes, Suggestions, Registration Fees</td></tr>
+      <tr><td>Co-Secretary</td><td><code>co_secretary</code></td><td>Same as the General Secretary</td></tr>
+      <tr><td>Treasurer</td><td><code>treasurer</code></td><td>Treasury, Fees, Membership, Registration Fees (accept payment)</td></tr>
+      <tr><td>Co-Treasurer</td><td><code>co_treasurer</code></td><td>Same as the Treasurer</td></tr>
+      <tr><td>Public Relations Head</td><td><code>public_relations_head</code></td><td>Events, Notices, Polls, Registration Fees</td></tr>
+      <tr><td>Co-Public Relations Head</td><td><code>co_public_relations_head</code></td><td>Same as the PR Head</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    A co- role is a role, not a seat. The Officers page keeps five holder slots. Give a co- role in <strong>Admin → Members → Edit → Roles</strong>.
+  </div>
+
+  <h2>3. Run a workshop with the site</h2>
+  <ol class="steps">
+    <li><strong>Make the event.</strong> PR Head opens <em>Events → New Event</em>. Fill title, date, place, capacity and the registration deadline. Keep it as a draft first.</li>
+    <li><strong>Tell members.</strong> Post a notice with the date and place, pinned, with an expiry date one day after the event.</li>
+    <li><strong>Collect RSVPs.</strong> Members open <em>Events</em> and press "I'm Going". The count rises on the event card. Use it to book the room.</li>
+    <li><strong>On the day.</strong> Staff open the event and press <em>Check In</em> for each person who comes.</li>
+    <li><strong>After the day.</strong> Members press <em>Leave Feedback</em>: one rating and one comment. Staff open <em>Report</em> to read the attendance rate and every comment.</li>
+    <li><strong>Say thank you.</strong> Post one notice. Give points for attendance in <em>Points</em>.</li>
+  </ol>
+
+  <h2>4. What to teach members in 20 minutes</h2>
+  <ul>
+    <li>Log in with the username and password.</li>
+    <li>Read the <strong>Today</strong> card. That is "what needs me today".</li>
+    <li>Open the notice board. The unread count goes down.</li>
+    <li>Open the workshop event and press "I'm Going".</li>
+    <li>Look at the Today card again. The event line changed.</li>
+    <li>Change the photo and the phone number in <strong>Profile</strong>.</li>
+    <li>See where points and rank come from.</li>
+    <li>Know one person and one phone number to ask for help.</li>
+  </ul>
+
+  <h2>5. Still to build</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Online copy with its own database</h3>
+      <p class="muted">The site runs on a club computer with a MySQL database. Embarko gives a file database. To put the full site online, every database call must move to that file database.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Notice board page</h3>
+      <p class="muted">Notices are readable today. A full page with read and unread state, filters and search is not built.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Attendance history</h3>
+      <p class="muted">A member cannot yet see every event they came to, in one list.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Fee receipt download</h3>
+      <p class="muted">Fee records exist. A receipt that a member can download as a PDF is not built.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Paging on long lists</h3>
+      <p class="muted">Members and points lists load all rows. After a few hundred members this will get slow.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Android app</h3>
+      <p class="muted">The shell is set up. The APK is not built. Push notifications are not wired.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Activity feed and inbox</h3>
+      <p class="muted">Today the menu shows one unread number. A tappable list of what happened is not built.</p>
+    </div>
+    <div class="card">
+      <span class="tag todo">NOT YET</span>
+      <h3>Projects and chat</h3>
+      <p class="muted">Projects with milestones, and team chat, are planned after launch.</p>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <strong>About this link.</strong> This page is a report, not the working site. The working site needs its database, so it stays on the club computer until the database moves to the online host.
+  </div>
+
+  <footer>
+    Kasturi IT Club · IT Core platform · Report generated 2026-12-10. The site itself lives in the club repository.
+  </footer>
+</div>
+</body>
+</html>
