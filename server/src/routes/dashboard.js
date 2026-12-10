@@ -69,6 +69,30 @@ router.get('/', requireLogin, async (req, res, next) => {
        ORDER BY published_at DESC LIMIT 1`
     );
 
+    // "Today" card. These three are the only facts the card needs that nothing
+    // above returns. Each is one indexed COUNT or single-row read on this same
+    // request, so the client still loads the dashboard with one call.
+    const audiences = ['all', 'members'];
+    if (member.roles.some((r) => r === 'admin' || r === 'officer')) audiences.push('officers');
+    const [[unreadRow]] = await pool.query(
+      `SELECT COUNT(*) AS unread FROM announcements
+       WHERE published_at IS NOT NULL AND published_at <= NOW()
+         AND (expires_at IS NULL OR expires_at > NOW())
+         AND audience IN (${audiences.map(() => '?').join(',')})
+         AND (? IS NULL OR published_at > ?)`,
+      [...audiences, member.last_announcements_seen_at || null, member.last_announcements_seen_at || null]
+    );
+    const [[membershipRow]] = await pool.query(
+      'SELECT membership_expiry_date, membership_status FROM user_profiles WHERE user_id = ?',
+      [member.id]
+    );
+    const [[taskRow]] = await pool.query(
+      `SELECT COUNT(*) AS open_count, MIN(due_date) AS next_due
+       FROM tasks
+       WHERE assigned_to = ? AND status NOT IN ('completed', 'cancelled')`,
+      [member.id]
+    );
+
     res.json({
       is_evaluator: evaluator,
       points: kitcTotalPoints,
@@ -82,6 +106,10 @@ router.get('/', requireLogin, async (req, res, next) => {
       next_event: nextEventRows[0] || null,
       candidacy_open_count: Number(candidacyOpenCount),
       pinned_announcement: pinnedRows[0] || null,
+      unread_announcements: Number(unreadRow?.unread || 0),
+      membership: membershipRow || null,
+      open_task_count: Number(taskRow?.open_count || 0),
+      next_task_due: taskRow?.next_due || null,
     });
   } catch (err) {
     next(err);

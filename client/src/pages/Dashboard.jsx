@@ -4,6 +4,151 @@ import api from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Loading from '../components/Loading.jsx';
 
+/** Whole days from today to a date, counted on calendar days, not hours. */
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const target = new Date(dateStr);
+  if (Number.isNaN(target.getTime())) return null;
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((startOfDay(target) - startOfDay(new Date())) / 86400000);
+}
+
+/** "Today at 5:00 PM", "Tomorrow", "in 3 days". */
+function whenLabel(dateStr, { withTime = false } = {}) {
+  const days = daysUntil(dateStr);
+  if (days === null) return '';
+  const time = withTime
+    ? ` at ${new Date(dateStr).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`
+    : '';
+  if (days === 0) return `Today${time}`;
+  if (days === 1) return `Tomorrow${time}`;
+  if (days === -1) return 'Yesterday';
+  if (days < 0) return `${Math.abs(days)} days ago`;
+  return `in ${days} days`;
+}
+
+/** One line of the Today card. */
+function TodayRow({ to, icon, title, detail, tone }) {
+  return (
+    <Link to={to} className="list-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+      <span aria-hidden="true" style={{ fontSize: 18, width: 24 }}>
+        {icon}
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: 14 }}>{title}</div>
+        {detail && (
+          <div className="muted" style={tone === 'warn' ? { color: 'var(--amber-600, #b45309)' } : undefined}>
+            {detail}
+          </div>
+        )}
+      </div>
+      <span className="muted" aria-hidden="true">
+        ›
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * The five things a member may need to act on today, built only from the
+ * payload /api/dashboard already returns. Nothing here fetches.
+ */
+function TodayCard({ data }) {
+  const rows = [];
+
+  if (data.next_event) {
+    const days = daysUntil(data.next_event.starts_at);
+    const where = data.next_event.location ? ` · ${data.next_event.location}` : '';
+    rows.push({
+      to: '/events',
+      icon: '📅',
+      title: data.next_event.title,
+      detail: `${whenLabel(data.next_event.starts_at, { withTime: true })}${where}`,
+      tone: days === 0 ? 'warn' : undefined,
+    });
+  }
+
+  const openElections = data.open_elections || [];
+  const unvoted = openElections.filter((e) => !e.has_voted);
+  if (openElections.length > 0) {
+    rows.push({
+      to: openElections.length === 1 ? `/elections/${openElections[0].id}/vote` : '/elections',
+      icon: '🗳',
+      title: unvoted.length > 0 ? `Vote: ${unvoted[0].title}` : openElections[0].title,
+      detail:
+        unvoted.length > 0
+          ? `${unvoted.length} open ${unvoted.length === 1 ? 'election' : 'elections'} you have not voted in`
+          : 'You have voted. Results come later.',
+      tone: unvoted.length > 0 ? 'warn' : undefined,
+    });
+  }
+
+  if (data.unread_announcements > 0) {
+    rows.push({
+      to: '/announcements',
+      icon: '🔔',
+      title: `${data.unread_announcements} unread ${data.unread_announcements === 1 ? 'notice' : 'notices'}`,
+      detail: 'New since you last opened the notice board.',
+      tone: 'warn',
+    });
+  }
+
+  const membership = data.membership;
+  if (membership) {
+    const status = membership.membership_status;
+    const days = daysUntil(membership.membership_expiry_date);
+    let detail = null;
+    let tone;
+    if (status === 'lapsed') {
+      detail = 'Lapsed. Renew to keep your membership active.';
+      tone = 'warn';
+    } else if (status === 'grace') {
+      detail = days === null ? 'In the grace period.' : `Grace period, ${days} day(s) left.`;
+      tone = 'warn';
+    } else if (days !== null && days <= 30) {
+      detail = days < 0 ? 'Expired. Renew now.' : `Renews ${whenLabel(membership.membership_expiry_date)}.`;
+      tone = days <= 7 ? 'warn' : undefined;
+    }
+    if (detail) rows.push({ to: '/membership', icon: '💳', title: 'Membership fee', detail, tone });
+  }
+
+  if (data.open_task_count > 0) {
+    const days = daysUntil(data.next_task_due);
+    let detail = `${data.open_task_count} open ${data.open_task_count === 1 ? 'task' : 'tasks'}`;
+    let tone;
+    if (days !== null) {
+      if (days < 0) {
+        detail += `. Earliest is ${Math.abs(days)} day(s) overdue.`;
+        tone = 'warn';
+      } else {
+        detail += `. Earliest is due ${whenLabel(data.next_task_due)}.`;
+        tone = days <= 1 ? 'warn' : undefined;
+      }
+    }
+    rows.push({ to: '/tasks', icon: '📋', title: 'Your tasks', detail, tone });
+  }
+
+  return (
+    <div className="card" style={{ borderColor: rows.length ? 'var(--teal-400)' : undefined }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <h3 style={{ margin: 0 }}>Today</h3>
+        <span className="muted">{new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
+      </div>
+      {rows.length === 0 ? (
+        <div className="empty-state" style={{ marginTop: 8 }}>
+          Nothing needs you today. 🎉
+        </div>
+      ) : (
+        <div style={{ marginTop: 4 }}>
+          {rows.map((row) => (
+            <TodayRow key={`${row.to}-${row.title}`} {...row} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { member } = useAuth();
   const [data, setData] = useState(null);
@@ -26,6 +171,8 @@ export default function Dashboard() {
   return (
     <div>
       <div className="page-title">Hi, {member.full_name.split(' ')[0]} 👋</div>
+
+      <TodayCard data={data} />
 
       {data.pinned_announcement && (
         <div className="card" style={{ borderColor: 'var(--teal-400)' }}>
