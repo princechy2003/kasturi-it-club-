@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { requireLogin } from '../middleware/auth.js';
-import { OFFICER_ROLES, userHasAnyRole } from '../utils/helpers.js';
+import { OFFICER_TEAM_ROLES, userHasAnyRole } from '../utils/helpers.js';
 import { kitcCanAssignTasks, assignableMembers, myTasks, tasksAssignedBy, updateTaskStatus } from '../utils/kitc.js';
 
 const router = Router();
@@ -33,7 +33,7 @@ router.post('/', requireLogin, async (req, res, next) => {
       return res.status(400).json({ error: "Please enter a title and choose a member you're allowed to assign to." });
     }
 
-    const subgroupId = !userHasAnyRole(req.member.roles, [...OFFICER_ROLES, 'admin']) ? req.member.subgroup_id || null : null;
+    const subgroupId = !userHasAnyRole(req.member.roles, [...OFFICER_TEAM_ROLES, 'admin']) ? req.member.subgroup_id || null : null;
 
     const [result] = await pool.query(
       `INSERT INTO tasks (title, description, assigned_to, assigned_by, subgroup_id, priority, due_date)

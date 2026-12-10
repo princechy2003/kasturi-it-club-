@@ -8,7 +8,7 @@ const router = Router();
 // membership.view/manage covers admin + treasurer (view: also secretary) —
 // see phase15_01_membership_core.sql role_permissions seed. requireRole is
 // kept too, matching the rest of the admin API's current convention.
-router.use(requireLogin, requireRole(['admin', 'treasurer', 'secretary']));
+router.use(requireLogin, requireRole(['admin', 'treasurer', 'secretary', 'co_treasurer', 'co_secretary']));
 
 // ---- Membership types (admin/treasurer only — secretary is view-only) ----
 router.get('/types', async (req, res, next) => {

@@ -4,8 +4,8 @@ import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
-const VIEW_ROLES = ['treasurer', 'president', 'vice_president', 'admin'];
-const EDIT_ROLES = ['treasurer', 'admin'];
+const VIEW_ROLES = ['treasurer', 'co_treasurer', 'president', 'vice_president', 'co_vice_president', 'admin'];
+const EDIT_ROLES = ['treasurer', 'co_treasurer', 'admin'];
 
 router.use(requireLogin, requireRole(VIEW_ROLES));
 

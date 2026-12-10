@@ -6,7 +6,18 @@ import { collectRegistrationFee, acceptRegistrationFee } from '../../utils/feeCu
 import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
-const OFFICER_ROLES = ['admin', 'president', 'vice_president', 'treasurer', 'secretary', 'public_relations_head'];
+const OFFICER_ROLES = [
+  'admin',
+  'president',
+  'vice_president',
+  'treasurer',
+  'secretary',
+  'public_relations_head',
+  'co_vice_president',
+  'co_treasurer',
+  'co_secretary',
+  'co_public_relations_head',
+];
 
 router.use(requireLogin, requireRole(OFFICER_ROLES));
 
@@ -50,7 +61,7 @@ router.post('/:id/collect', async (req, res, next) => {
 
 // Only the treasurer (or admin) can accept custody of cash and mark it as
 // officially recorded club income.
-router.post('/:id/accept', requireRole(['admin', 'treasurer']), async (req, res, next) => {
+router.post('/:id/accept', requireRole(['admin', 'treasurer', 'co_treasurer']), async (req, res, next) => {
   try {
     const feeId = Number(req.params.id);
     const userId = await acceptRegistrationFee(pool, feeId, req.member.id);

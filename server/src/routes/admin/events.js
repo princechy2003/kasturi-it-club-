@@ -6,7 +6,10 @@ import { eventReport } from '../../utils/eventReport.js';
 import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
-router.use(requireLogin, requireRole(['admin', 'president', 'vice_president', 'public_relations_head']));
+router.use(
+  requireLogin,
+  requireRole(['admin', 'president', 'vice_president', 'public_relations_head', 'co_vice_president', 'co_public_relations_head'])
+);
 
 // ---- Categories (admin-configurable, same pattern as profile_options) ----
 router.get('/categories', async (req, res, next) => {

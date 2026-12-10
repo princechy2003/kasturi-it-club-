@@ -31,14 +31,27 @@ import { useAuth } from '../context/AuthContext.jsx';
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, roles: ['admin', 'president', 'vice_president'] }],
+    items: [
+      {
+        to: '/admin',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        end: true,
+        roles: ['admin', 'president', 'vice_president', 'co_vice_president'],
+      },
+    ],
   },
   {
     label: 'People',
     items: [
-      { to: '/admin/members', label: 'Members', icon: Users, roles: ['admin'] },
-      { to: '/admin/membership', label: 'Membership', icon: IdCard, roles: ['admin', 'treasurer', 'secretary'] },
-      { to: '/admin/subgroups', label: 'Subgroups', icon: Boxes, roles: ['admin', 'vice_president'] },
+      { to: '/admin/members', label: 'Members', icon: Users, roles: ['admin', 'co_secretary'] },
+      {
+        to: '/admin/membership',
+        label: 'Membership',
+        icon: IdCard,
+        roles: ['admin', 'treasurer', 'secretary', 'co_treasurer', 'co_secretary'],
+      },
+      { to: '/admin/subgroups', label: 'Subgroups', icon: Boxes, roles: ['admin', 'vice_president', 'co_vice_president'] },
     ],
   },
   {
@@ -51,9 +64,24 @@ const NAV_GROUPS = [
   {
     label: 'Engagement',
     items: [
-      { to: '/admin/events', label: 'Events', icon: CalendarDays, roles: ['admin', 'president', 'vice_president', 'public_relations_head'] },
-      { to: '/admin/announcements', label: 'Announcements', icon: Megaphone, roles: ['admin', 'president', 'public_relations_head'] },
-      { to: '/admin/suggestions', label: 'Suggestions', icon: MessageSquareText, roles: ['admin', 'secretary', 'president'] },
+      {
+        to: '/admin/events',
+        label: 'Events',
+        icon: CalendarDays,
+        roles: ['admin', 'president', 'vice_president', 'public_relations_head', 'co_vice_president', 'co_public_relations_head'],
+      },
+      {
+        to: '/admin/announcements',
+        label: 'Announcements',
+        icon: Megaphone,
+        roles: ['admin', 'president', 'public_relations_head', 'co_public_relations_head'],
+      },
+      {
+        to: '/admin/suggestions',
+        label: 'Suggestions',
+        icon: MessageSquareText,
+        roles: ['admin', 'secretary', 'co_secretary', 'president'],
+      },
       { to: '/admin/surveys', label: 'Surveys', icon: FileText, roles: ['admin'] },
     ],
   },
@@ -61,10 +89,36 @@ const NAV_GROUPS = [
     label: 'Officer Hub',
     items: [
       { to: '/admin/officers', label: 'Officers', icon: Landmark, roles: ['admin', 'president'] },
-      { to: '/admin/registration-fees', label: 'Registration Fees', icon: Wallet, roles: ['admin', 'president', 'vice_president', 'treasurer', 'secretary', 'public_relations_head'] },
-      { to: '/admin/treasury', label: 'Treasury', icon: Landmark, roles: ['admin', 'treasurer', 'president', 'vice_president'] },
-      { to: '/admin/minutes', label: 'Meeting Minutes', icon: NotebookPen, roles: ['admin', 'secretary', 'president', 'vice_president'] },
-      { to: '/letters', label: 'Letters', icon: FileText, roles: ['admin', 'secretary', 'president'], external: true },
+      {
+        to: '/admin/registration-fees',
+        label: 'Registration Fees',
+        icon: Wallet,
+        roles: [
+          'admin',
+          'president',
+          'vice_president',
+          'treasurer',
+          'secretary',
+          'public_relations_head',
+          'co_vice_president',
+          'co_treasurer',
+          'co_secretary',
+          'co_public_relations_head',
+        ],
+      },
+      {
+        to: '/admin/treasury',
+        label: 'Treasury',
+        icon: Landmark,
+        roles: ['admin', 'treasurer', 'president', 'vice_president', 'co_treasurer', 'co_vice_president'],
+      },
+      {
+        to: '/admin/minutes',
+        label: 'Meeting Minutes',
+        icon: NotebookPen,
+        roles: ['admin', 'secretary', 'president', 'vice_president', 'co_secretary', 'co_vice_president'],
+      },
+      { to: '/letters', label: 'Letters', icon: FileText, roles: ['admin', 'secretary', 'co_secretary', 'president'], external: true },
     ],
   },
   {
@@ -78,7 +132,7 @@ const NAV_GROUPS = [
   },
   {
     label: 'Finance',
-    items: [{ to: '/admin/fees', label: 'Fees', icon: Wallet, roles: ['admin', 'treasurer', 'president'] }],
+    items: [{ to: '/admin/fees', label: 'Fees', icon: Wallet, roles: ['admin', 'treasurer', 'co_treasurer', 'president'] }],
   },
   {
     label: 'Configuration',

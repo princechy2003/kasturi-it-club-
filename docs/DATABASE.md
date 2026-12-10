@@ -24,7 +24,7 @@ forward (their own file there until merged the same way).
 ### Identity & access
 - `users` — login credentials, status (`pending`/`active`/`inactive`/`alumni`), lockout counters
 - `user_profiles` — 1:1 with `users`; the actual member record (name, member_id, academic info, points cache, subgroup, QR token)
-- `roles`, `user_roles` — many-to-many role assignment (`admin`, `officer`, `member`, `teacher`, `principal`, `group_leader`, `president`, `vice_president`, `secretary`, `treasurer`, `public_relations_head`)
+- `roles`, `user_roles` — many-to-many role assignment (`admin`, `officer`, `member`, `teacher`, `principal`, `group_leader`, `president`, `vice_president`, `secretary`, `treasurer`, `public_relations_head`, plus the four co- roles `co_vice_president`, `co_secretary`, `co_treasurer`, `co_public_relations_head` added in `migrations/phase20_01_co_roles.sql`). The co- roles copy the permissions of the seat they support; they are roles, not seats, so they have no holder slot in `officers`
 - `officer_assistants` — delegated access: an assistant inherits their officer's system access without holding the role
 - **New in Phase 1:** `permissions`, `role_permissions` — fine-grained `resource.action` grants layered on top of `roles`/`user_roles` (additive; existing role checks are unaffected)
 - **New in Phase 1:** `password_resets` — hashed, time-limited self-service/admin-triggered reset tokens

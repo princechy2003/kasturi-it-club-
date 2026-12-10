@@ -1886,3 +1886,38 @@ JOIN (
     SELECT 'Public Relations (PR)', 'Candidate B'
 ) c ON c.position = ep.name
 WHERE ep.election_id = @election_id;
+
+-- ============================================================
+-- Phase 20 — Co- roles (see database/migrations/phase20_01_co_roles.sql)
+-- Four real roles with the tools of the seat they support.
+-- ============================================================
+INSERT INTO roles (name, description)
+SELECT 'co_vice_president', 'Co-Vice President — supports the Vice President; same tools'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE name = 'co_vice_president');
+
+INSERT INTO roles (name, description)
+SELECT 'co_secretary', 'Co-Secretary — supports the General Secretary; same tools'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE name = 'co_secretary');
+
+INSERT INTO roles (name, description)
+SELECT 'co_treasurer', 'Co-Treasurer — supports the Treasurer; same tools'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE name = 'co_treasurer');
+
+INSERT INTO roles (name, description)
+SELECT 'co_public_relations_head', 'Co-Public Relations Head — supports the PR Head; same tools'
+WHERE NOT EXISTS (SELECT 1 FROM roles WHERE name = 'co_public_relations_head');
+
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT co.id, rp.permission_id
+FROM roles co
+JOIN roles seat ON seat.name = CASE co.name
+    WHEN 'co_vice_president' THEN 'vice_president'
+    WHEN 'co_secretary' THEN 'secretary'
+    WHEN 'co_treasurer' THEN 'treasurer'
+    WHEN 'co_public_relations_head' THEN 'public_relations_head'
+  END
+JOIN role_permissions rp ON rp.role_id = seat.id
+WHERE co.name IN ('co_vice_president', 'co_secretary', 'co_treasurer', 'co_public_relations_head')
+  AND NOT EXISTS (
+    SELECT 1 FROM role_permissions x WHERE x.role_id = co.id AND x.permission_id = rp.permission_id
+  );

@@ -11,7 +11,7 @@ import { sendMail } from '../../utils/email.js';
 const router = Router();
 // Secretary gets read access + the approve action (subject to the fee-paid
 // barrier below); admin has no barrier anywhere in this file.
-router.use(requireLogin, requireRole(['admin', 'secretary']));
+router.use(requireLogin, requireRole(['admin', 'secretary', 'co_secretary']));
 
 router.get('/', async (req, res, next) => {
   try {

@@ -1,5 +1,5 @@
 import { withTransaction } from '../db.js';
-import { OFFICER_ROLES, userHasAnyRole } from './helpers.js';
+import { OFFICER_TEAM_ROLES, userHasAnyRole } from './helpers.js';
 
 export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
 
@@ -145,11 +145,11 @@ export async function memberBadges(conn, userId) {
 // ---------------- TASKS ----------------
 
 export function kitcCanAssignTasks(roles) {
-  return userHasAnyRole(roles, [...OFFICER_ROLES, 'group_leader', 'admin']);
+  return userHasAnyRole(roles, [...OFFICER_TEAM_ROLES, 'group_leader', 'admin']);
 }
 
 export async function assignableMembers(conn, assignerUserId, assignerRoles) {
-  if (userHasAnyRole(assignerRoles, [...OFFICER_ROLES, 'admin'])) {
+  if (userHasAnyRole(assignerRoles, [...OFFICER_TEAM_ROLES, 'admin'])) {
     const [rows] = await conn.query(
       `SELECT u.id AS user_id, p.member_id, p.full_name, p.photo_path
        FROM users u JOIN user_profiles p ON p.user_id = u.id

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../api/client.js';
+import { roleLabel } from '../utils/roleLabels.js';
 
 const LIST_FIELDS = { academic_level: 'class', semester: 'semester', section: 'section', primary_interest: 'skill' };
 
@@ -76,7 +77,7 @@ export default function Profile() {
           <div style={{ marginTop: 10 }}>
             {member.roles.map((r) => (
               <span key={r} className="badge-pill pill-voted" style={{ marginRight: 4 }}>
-                {r.replace('_', ' ')}
+                {roleLabel(r)}
               </span>
             ))}
           </div>

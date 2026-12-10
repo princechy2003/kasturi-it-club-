@@ -2,7 +2,17 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Loading from './Loading.jsx';
 
-export const OFFICER_ROLES = ['president', 'vice_president', 'treasurer', 'secretary', 'public_relations_head'];
+export const OFFICER_ROLES = [
+  'president',
+  'vice_president',
+  'treasurer',
+  'secretary',
+  'public_relations_head',
+  'co_vice_president',
+  'co_secretary',
+  'co_treasurer',
+  'co_public_relations_head',
+];
 
 export default function RequireStaff({ children }) {
   const { member, loading } = useAuth();

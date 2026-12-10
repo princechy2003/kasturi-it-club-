@@ -3,7 +3,7 @@ import { pool } from '../../db.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
 
 const router = Router();
-router.use(requireLogin, requireRole(['admin', 'president', 'vice_president']));
+router.use(requireLogin, requireRole(['admin', 'president', 'vice_president', 'co_vice_president']));
 
 router.get('/', async (req, res, next) => {
   try {

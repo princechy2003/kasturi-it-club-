@@ -33,9 +33,24 @@ export const ROLE_LABELS = {
   secretary: 'Secretary',
   treasurer: 'Treasurer',
   public_relations_head: 'Public Relations Head',
+  co_vice_president: 'Co-Vice President',
+  co_secretary: 'Co-Secretary',
+  co_treasurer: 'Co-Treasurer',
+  co_public_relations_head: 'Co-Public Relations Head',
 };
 
+/** The five officer seats. One holder each — see routes/admin/officers.js. */
 export const OFFICER_ROLES = ['president', 'vice_president', 'secretary', 'treasurer', 'public_relations_head'];
+
+/**
+ * The four co- roles. They are real roles with their own label and the same
+ * access as the seat they support, but they are not seats: no holder slot, no
+ * officer record, and they do not count against the co-leader limit.
+ */
+export const CO_ROLES = ['co_vice_president', 'co_secretary', 'co_treasurer', 'co_public_relations_head'];
+
+/** Seats plus co- roles: everyone who is part of the officer team. */
+export const OFFICER_TEAM_ROLES = [...OFFICER_ROLES, ...CO_ROLES];
 
 export function roleLabel(role) {
   return ROLE_LABELS[role] || role.charAt(0).toUpperCase() + role.slice(1);
@@ -54,7 +69,7 @@ export function isEvaluator(roles) {
 }
 
 export function canAssignTasks(roles) {
-  return userHasAnyRole(roles, [...OFFICER_ROLES, 'group_leader', 'admin']);
+  return userHasAnyRole(roles, [...OFFICER_TEAM_ROLES, 'group_leader', 'admin']);
 }
 
 /** Format a Member ID in the locked PREFIX-YY-### series, e.g. "KITC-26-001". */

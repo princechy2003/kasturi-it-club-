@@ -6,7 +6,17 @@ import { userHasAnyRole } from '../utils/helpers.js';
 const router = Router();
 router.use(requireLogin);
 
-const CREATOR_ROLES = ['admin', 'president', 'vice_president', 'secretary', 'public_relations_head', 'group_leader'];
+const CREATOR_ROLES = [
+  'admin',
+  'president',
+  'vice_president',
+  'co_vice_president',
+  'secretary',
+  'co_secretary',
+  'public_relations_head',
+  'co_public_relations_head',
+  'group_leader',
+];
 
 router.get('/', async (req, res, next) => {
   try {
@@ -78,7 +88,17 @@ router.post('/', async (req, res, next) => {
       if (!subgroupId) return res.status(400).json({ error: 'A subgroup is required for a subgroup-scoped poll.' });
     }
     // Only club-wide leadership roles may post club-wide polls.
-    if (finalScope === 'club' && !userHasAnyRole(req.member.roles, ['admin', 'president', 'vice_president', 'public_relations_head'])) {
+    if (
+      finalScope === 'club' &&
+      !userHasAnyRole(req.member.roles, [
+        'admin',
+        'president',
+        'vice_president',
+        'co_vice_president',
+        'public_relations_head',
+        'co_public_relations_head',
+      ])
+    ) {
       return res.status(403).json({ error: 'Only club leadership can post club-wide polls. Try a subgroup poll instead.' });
     }
 

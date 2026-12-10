@@ -4,7 +4,7 @@ import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { maybeAutoActivateMember } from '../../utils/adminKitc.js';
 
 const router = Router();
-router.use(requireLogin, requireRole(['admin', 'treasurer', 'president']));
+router.use(requireLogin, requireRole(['admin', 'treasurer', 'co_treasurer', 'president']));
 
 router.get('/types', async (req, res, next) => {
   try {

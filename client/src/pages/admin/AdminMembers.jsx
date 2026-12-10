@@ -3,9 +3,27 @@ import { useSearchParams } from 'react-router-dom';
 import api from '../../api/client.js';
 import Loading from '../../components/Loading.jsx';
 import Modal from '../../components/Modal.jsx';
+import { roleLabel } from '../../utils/roleLabels.js';
 
 const STATUS_OPTIONS = ['pending', 'active', 'inactive', 'alumni'];
-const ALL_ROLES = ['member', 'officer', 'teacher', 'principal', 'group_leader', 'president', 'vice_president', 'secretary', 'treasurer', 'public_relations_head', 'admin'];
+
+const ALL_ROLES = [
+  'member',
+  'officer',
+  'teacher',
+  'principal',
+  'group_leader',
+  'president',
+  'vice_president',
+  'co_vice_president',
+  'secretary',
+  'co_secretary',
+  'treasurer',
+  'co_treasurer',
+  'public_relations_head',
+  'co_public_relations_head',
+  'admin',
+];
 
 export default function AdminMembers() {
   const [params, setParams] = useSearchParams();
@@ -124,7 +142,7 @@ export default function AdminMembers() {
                       {m.status}
                     </span>
                   </td>
-                  <td>{m.roles.join(', ') || '—'}</td>
+                  <td>{m.roles.map(roleLabel).join(', ') || '—'}</td>
                   <td>{m.total_points}</td>
                   <td style={{ display: 'flex', gap: 6 }}>
                     {m.status === 'pending' && (
@@ -269,7 +287,7 @@ function MemberEditModal({ id, onClose, onSaved }) {
               }}
             >
               <input type="checkbox" checked={roles.includes(r)} onChange={() => toggleRole(r)} style={{ display: 'none' }} />
-              {r.replace('_', ' ')}
+              {roleLabel(r)}
             </label>
           ))}
         </div>

@@ -3,7 +3,17 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../api/client.js';
 
-const OFFICER_ROLES = ['president', 'vice_president', 'secretary', 'treasurer', 'public_relations_head'];
+const OFFICER_ROLES = [
+  'president',
+  'vice_president',
+  'secretary',
+  'treasurer',
+  'public_relations_head',
+  'co_vice_president',
+  'co_secretary',
+  'co_treasurer',
+  'co_public_relations_head',
+];
 const STAFF_ROLES = [...OFFICER_ROLES, 'admin', 'group_leader'];
 
 export default function Layout() {

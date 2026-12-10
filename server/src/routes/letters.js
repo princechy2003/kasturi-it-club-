@@ -31,7 +31,7 @@ const upload = multer({
   fileFilter: (req, file, cb) => cb(null, ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)),
 });
 
-router.get('/', requireLogin, requireRole(['secretary', 'president', 'admin']), async (req, res, next) => {
+router.get('/', requireLogin, requireRole(['secretary', 'co_secretary', 'president', 'admin']), async (req, res, next) => {
   try {
     res.json({ letters: await letterList(pool) });
   } catch (err) {
@@ -39,7 +39,7 @@ router.get('/', requireLogin, requireRole(['secretary', 'president', 'admin']), 
   }
 });
 
-router.get('/:id', requireLogin, requireRole(['secretary', 'president', 'admin']), async (req, res, next) => {
+router.get('/:id', requireLogin, requireRole(['secretary', 'co_secretary', 'president', 'admin']), async (req, res, next) => {
   try {
     const letter = await letterGet(pool, Number(req.params.id));
     if (!letter) return res.status(404).json({ error: 'Letter not found.' });
@@ -49,7 +49,7 @@ router.get('/:id', requireLogin, requireRole(['secretary', 'president', 'admin']
   }
 });
 
-router.post('/', requireLogin, requireRole(['secretary', 'admin']), async (req, res, next) => {
+router.post('/', requireLogin, requireRole(['secretary', 'co_secretary', 'admin']), async (req, res, next) => {
   try {
     const { subject, recipient, body, signatory, letter_date } = req.body || {};
     if (!String(subject || '').trim() || !String(body || '').trim()) {
@@ -70,7 +70,7 @@ router.post('/', requireLogin, requireRole(['secretary', 'admin']), async (req, 
   }
 });
 
-router.put('/:id', requireLogin, requireRole(['secretary', 'admin']), async (req, res, next) => {
+router.put('/:id', requireLogin, requireRole(['secretary', 'co_secretary', 'admin']), async (req, res, next) => {
   try {
     const { subject, recipient, body, signatory, letter_date } = req.body || {};
     if (!String(subject || '').trim() || !String(body || '').trim()) {
@@ -92,7 +92,7 @@ router.put('/:id', requireLogin, requireRole(['secretary', 'admin']), async (req
   }
 });
 
-router.post('/:id/finalize', requireLogin, requireRole(['secretary', 'admin']), async (req, res, next) => {
+router.post('/:id/finalize', requireLogin, requireRole(['secretary', 'co_secretary', 'admin']), async (req, res, next) => {
   try {
     const refNo = await finalizeLetter(pool, Number(req.params.id));
     if (!refNo) return res.status(409).json({ error: 'This letter cannot be finalized (already finalized or missing).' });
@@ -103,7 +103,7 @@ router.post('/:id/finalize', requireLogin, requireRole(['secretary', 'admin']), 
 });
 
 // ---- Officer signatures ----
-router.get('/signatures/:role', requireLogin, requireRole(['president', 'secretary', 'admin']), async (req, res, next) => {
+router.get('/signatures/:role', requireLogin, requireRole(['president', 'secretary', 'co_secretary', 'admin']), async (req, res, next) => {
   try {
     const sig = await officerSignature(pool, req.params.role);
     res.json({ signature: sig });
@@ -115,7 +115,7 @@ router.get('/signatures/:role', requireLogin, requireRole(['president', 'secreta
 router.post(
   '/signatures/:role',
   requireLogin,
-  requireRole(['president', 'secretary', 'admin']),
+  requireRole(['president', 'secretary', 'co_secretary', 'admin']),
   upload.single('signature'),
   async (req, res, next) => {
     try {
