@@ -1,11 +1,24 @@
 import { Router } from 'express';
 import crypto from 'crypto';
+import multer from 'multer';
 import { pool } from '../../db.js';
+import { parseAttendanceFile, matchAttendees } from '../../utils/eventImport.js';
 import { requireLogin, requireRole, requirePermission } from '../../middleware/auth.js';
 import { eventReport } from '../../utils/eventReport.js';
 import { logAudit } from '../../utils/audit.js';
 
 const router = Router();
+const importUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter(req, file, cb) {
+    const name = String(file.originalname || '').toLowerCase();
+    if (/\.(xlsx|xls|csv|tsv)$/.test(name)) return cb(null, true);
+    const err = new Error('Upload an Excel (.xlsx/.xls) or CSV file.');
+    err.status = 400;
+    cb(err);
+  },
+});
 router.use(
   requireLogin,
   requireRole(['admin', 'president', 'vice_president', 'public_relations_head', 'co_vice_president', 'co_public_relations_head'])
@@ -230,6 +243,72 @@ router.get('/:id/report', async (req, res, next) => {
     const report = await eventReport(pool, Number(req.params.id));
     if (!report) return res.status(404).json({ error: 'Event not found.' });
     res.json(report);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Check in everyone who answered the event's Google Form. The uploaded sheet
+// can be .xlsx or .csv; rows are matched to members by email, member ID or
+// full name, then saved with the same event_checkins table the manual
+// Check In button uses.
+router.post('/:id/checkin-import', importUpload.single('file'), async (req, res, next) => {
+  try {
+    const eventId = Number(req.params.id);
+    if (!req.file) return res.status(400).json({ error: 'Choose a file to upload.' });
+    const [[event]] = await pool.query('SELECT id FROM events WHERE id = ?', [eventId]);
+    if (!event) return res.status(404).json({ error: 'Event not found.' });
+
+    let parsed;
+    try {
+      parsed = parseAttendanceFile(req.file.buffer, req.file.originalname);
+    } catch {
+      return res.status(400).json({ error: 'Could not read that file. Upload a Google Form .xlsx or .csv export.' });
+    }
+    if (!parsed.rows.length) return res.status(400).json({ error: 'No response rows found in the file.' });
+    if (!parsed.columns.email && !parsed.columns.name && !parsed.columns.member_id) {
+      return res.status(400).json({ error: 'No Name, Email or Member ID column found in the file.' });
+    }
+
+    const [members] = await pool.query(
+      `SELECT u.id AS user_id, p.member_id, p.full_name, p.email
+       FROM users u JOIN user_profiles p ON p.user_id = u.id`
+    );
+    const { matched, unmatched } = matchAttendees(parsed.rows, members);
+
+    let checkedIn = 0;
+    let alreadyCheckedIn = 0;
+    for (const m of matched) {
+      const [result] = await pool.query(
+        `INSERT INTO event_checkins (event_id, user_id, method, checked_in_by, metadata) VALUES (?, ?, 'manual', ?, ?)
+         ON CONFLICT (event_id, user_id) DO NOTHING`,
+        [eventId, m.user_id, req.member.id, JSON.stringify({ source: 'google_form' })]
+      );
+      if (result.affectedRows > 0) checkedIn++;
+      else alreadyCheckedIn++;
+    }
+
+    logAudit({
+      req,
+      action: 'event.checkin_import',
+      entityType: 'event',
+      entityId: eventId,
+      details: {
+        rows: parsed.rows.length,
+        checked_in: checkedIn,
+        already_checked_in: alreadyCheckedIn,
+        unmatched: unmatched.length,
+      },
+    });
+
+    res.json({
+      ok: true,
+      total_rows: parsed.rows.length,
+      checked_in: checkedIn,
+      already_checked_in: alreadyCheckedIn,
+      unmatched_count: unmatched.length,
+      unmatched: unmatched.slice(0, 100),
+    });
   } catch (err) {
     next(err);
   }

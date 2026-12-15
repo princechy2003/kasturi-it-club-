@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import path from 'path';
 import fs from 'fs';
 import { apiLimiter } from './middleware/security.js';
+import { maintenanceGate } from './middleware/maintenance.js';
 
 import authRoutes from './routes/auth.js';
 import publicSettingsRoutes from './routes/publicSettings.js';
@@ -40,6 +41,7 @@ import adminSurveysRoutes from './routes/admin/surveys.js';
 import adminEvaluationsRoutes from './routes/admin/evaluations.js';
 import adminProfileOptionsRoutes from './routes/admin/profileOptions.js';
 import adminSettingsRoutes from './routes/admin/settings.js';
+import adminLaunchRoutes from './routes/admin/launch.js';
 
 import officerTreasuryRoutes from './routes/officer/treasury.js';
 import officerMinutesRoutes from './routes/officer/minutes.js';
@@ -68,6 +70,7 @@ app.use(cookieParser());
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/api', apiLimiter);
+app.use('/api', maintenanceGate);
 
 // Serve uploaded photos (candidate/member/branding images).
 const uploadsRoot = process.env.DATA_DIR
@@ -114,6 +117,7 @@ app.use('/api/admin/surveys', adminSurveysRoutes);
 app.use('/api/admin/evaluations', adminEvaluationsRoutes);
 app.use('/api/admin/profile-options', adminProfileOptionsRoutes);
 app.use('/api/admin/settings', adminSettingsRoutes);
+app.use('/api/admin/launch', adminLaunchRoutes);
 app.use('/api/admin/audit-logs', adminAuditLogsRoutes);
 app.use('/api/admin/membership', adminMembershipRoutes);
 

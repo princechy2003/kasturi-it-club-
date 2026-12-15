@@ -212,6 +212,10 @@ CREATE TABLE IF NOT EXISTS club_settings (
     college_name       TEXT NULL,
     college_logo_path  TEXT NULL,
     primary_color      TEXT   NULL,
+    maintenance_mode    INTEGER NOT NULL DEFAULT 0,
+    maintenance_title   TEXT NULL,
+    maintenance_message TEXT NULL,
+    preview_code        TEXT NULL,
     updated_at         TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_club_settings_single_row CHECK (id = 1)
 ) ;

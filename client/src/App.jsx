@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import { applyBrandColor } from './utils/theme.js';
 import api from './api/client.js';
 import RequireAuth from './components/RequireAuth.jsx';
 import Layout from './layout/Layout.jsx';
+import Loading from './components/Loading.jsx';
+import Maintenance from './pages/Maintenance.jsx';
 
 import Login from './pages/Login.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
@@ -60,20 +62,41 @@ import AdminSurveys from './pages/admin/AdminSurveys.jsx';
 import AdminEvaluations from './pages/admin/AdminEvaluations.jsx';
 import AdminProfileOptions from './pages/admin/AdminProfileOptions.jsx';
 import AdminSettings from './pages/admin/AdminSettings.jsx';
+import AdminLaunch from './pages/admin/AdminLaunch.jsx';
 import AdminAuditLogs from './pages/admin/AdminAuditLogs.jsx';
 import AdminMembership from './pages/admin/AdminMembership.jsx';
 
 export default function App() {
   const { loading, member } = useAuth();
+  const [site, setSite] = useState(null);
+  const [siteLoaded, setSiteLoaded] = useState(false);
+
+  const loadSite = useCallback(async () => {
+    try {
+      const s = await api.get('/settings/public');
+      setSite(s);
+      if (s.primary_color) applyBrandColor(s.primary_color);
+    } catch {
+      // branding is cosmetic — never block the app on this
+    } finally {
+      setSiteLoaded(true);
+    }
+  }, []);
 
   // Runs once, regardless of login state, so the brand color is applied
   // on the public login screen too — not just after signing in.
   useEffect(() => {
-    api
-      .get('/settings/public')
-      .then((s) => s.primary_color && applyBrandColor(s.primary_color))
-      .catch(() => {}); // branding is cosmetic — never block the app on this
-  }, []);
+    loadSite();
+  }, [loadSite]);
+
+  if (!siteLoaded || loading) return <Loading label="Loading…" />;
+
+  // While maintenance mode is on, everyone sees the launch page unless they
+  // unlocked preview mode or signed in as staff who can switch it back off.
+  const staffBypass = !!member && member.roles.some((r) => r === 'admin' || r === 'president');
+  if (site?.maintenance?.mode && !site.maintenance.preview_active && !staffBypass) {
+    return <Maintenance site={site} onUnlocked={loadSite} />;
+  }
 
   return (
     <Routes>
@@ -148,6 +171,7 @@ export default function App() {
         <Route path="evaluations" element={<AdminEvaluations />} />
         <Route path="profile-options" element={<AdminProfileOptions />} />
         <Route path="settings" element={<AdminSettings />} />
+        <Route path="launch" element={<AdminLaunch />} />
         <Route path="audit-logs" element={<AdminAuditLogs />} />
       </Route>
 

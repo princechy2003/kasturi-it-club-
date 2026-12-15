@@ -34,6 +34,28 @@ if (useSqlite) {
     }
   }
 
+  // Columns added after the first SQLite databases were created. ALTER TABLE
+  // keeps an existing file up to date without a manual migration.
+  try {
+    const hasClubSettings = db
+      .prepare("SELECT count(*) AS c FROM sqlite_master WHERE type='table' AND name='club_settings'")
+      .get().c;
+    if (hasClubSettings) {
+      const existing = new Set(db.prepare('PRAGMA table_info(club_settings)').all().map((c) => c.name));
+      const additions = {
+        maintenance_mode: 'INTEGER NOT NULL DEFAULT 0',
+        maintenance_title: 'TEXT NULL',
+        maintenance_message: 'TEXT NULL',
+        preview_code: 'TEXT NULL',
+      };
+      for (const [name, definition] of Object.entries(additions)) {
+        if (!existing.has(name)) db.exec(`ALTER TABLE club_settings ADD COLUMN ${name} ${definition}`);
+      }
+    }
+  } catch (err) {
+    console.warn('[db] Could not check club_settings columns:', err.message);
+  }
+
   function isWrite(sql) {
     return /^\s*(INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|PRAGMA)\b/i.test(sql);
   }
@@ -96,6 +118,21 @@ if (useSqlite) {
     dateStrings: true,
   });
   pool = p;
+  try {
+    const [colRows] = await p.query('SHOW COLUMNS FROM club_settings');
+    const existing = new Set(colRows.map((c) => c.Field));
+    const additions = {
+      maintenance_mode: 'TINYINT(1) NOT NULL DEFAULT 0',
+      maintenance_title: 'VARCHAR(150) NULL',
+      maintenance_message: 'TEXT NULL',
+      preview_code: 'VARCHAR(50) NULL',
+    };
+    for (const [name, definition] of Object.entries(additions)) {
+      if (!existing.has(name)) await p.query(`ALTER TABLE club_settings ADD COLUMN ${name} ${definition}`);
+    }
+  } catch {
+    /* table not created yet — nothing to update */
+  }
   withTransaction = async (fn) => {
     const conn = await p.getConnection();
     try {

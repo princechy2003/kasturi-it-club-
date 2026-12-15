@@ -443,6 +443,12 @@ CREATE TABLE IF NOT EXISTS club_settings (
     -- Club logo is the static /logo.png file shipped with the app, not
     -- a DB-stored upload (removed — see database/migrations).
     primary_color      VARCHAR(7)   NULL, -- '#1F6F63' style; NULL = use the CSS default teal
+    -- Launch event controls: maintenance mode hides the app behind the launch
+    -- page; preview_code lets a visitor unlock preview mode (case-insensitive).
+    maintenance_mode    TINYINT(1) NOT NULL DEFAULT 0,
+    maintenance_title   VARCHAR(150) NULL,
+    maintenance_message TEXT NULL,
+    preview_code        VARCHAR(50) NULL,
     updated_at         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT chk_club_settings_single_row CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

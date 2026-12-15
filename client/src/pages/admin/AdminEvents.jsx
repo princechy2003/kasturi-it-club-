@@ -257,6 +257,10 @@ function EventModal({ event, categories, onClose, onSaved }) {
 
 function EventRosterModal({ eventId, onClose, onChanged }) {
   const [data, setData] = useState(null);
+  const [file, setFile] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+  const [importError, setImportError] = useState('');
 
   function reload() {
     api.get(`/admin/events/${eventId}`).then(setData);
@@ -267,6 +271,29 @@ function EventRosterModal({ eventId, onClose, onChanged }) {
   async function checkin(userId) {
     await api.post(`/admin/events/${eventId}/checkin`, { user_id: userId });
     reload();
+  }
+
+  async function importSheet() {
+    if (!file) {
+      setImportError('Choose an Excel or CSV file first.');
+      return;
+    }
+    setImporting(true);
+    setImportError('');
+    setImportResult(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const result = await api.post(`/admin/events/${eventId}/checkin-import`, fd, { isForm: true });
+      setImportResult(result);
+      setFile(null);
+      reload();
+      if (onChanged) onChanged();
+    } catch (err) {
+      setImportError(err.message);
+    } finally {
+      setImporting(false);
+    }
   }
 
   async function decide(userId, action) {
@@ -282,8 +309,56 @@ function EventRosterModal({ eventId, onClose, onChanged }) {
   return (
     <Modal title={data.event.title} onClose={onClose}>
       <div className="section-title" style={{ marginTop: 0 }}>
-        RSVPs
+        Import Google Form data
       </div>
+      <div className="field">
+        <label>Excel (.xlsx/.xls) or CSV file from Google Forms</label>
+        <input
+          type="file"
+          accept=".xlsx,.xls,.csv,.tsv"
+          onChange={(e) => {
+            setFile(e.target.files[0] || null);
+            setImportResult(null);
+            setImportError('');
+          }}
+        />
+        <div className="field-hint">Rows are matched to members by email, member ID or full name, then marked checked in.</div>
+      </div>
+      <button className="btn btn-sm btn-primary" disabled={importing || !file} onClick={importSheet}>
+        {importing ? 'Uploading…' : 'Upload & Check In'}
+      </button>
+      {importError && <div className="alert alert-error" style={{ marginTop: 8 }}>{importError}</div>}
+      {importResult && (
+        <div className="alert alert-success" style={{ marginTop: 8 }}>
+          {importResult.checked_in} marked checked in.
+          {importResult.already_checked_in > 0 ? ` ${importResult.already_checked_in} already checked in.` : ''}
+          {importResult.unmatched_count > 0 ? ` ${importResult.unmatched_count} not matched to a member.` : ''}
+          {importResult.unmatched?.length > 0 && (
+            <div className="muted" style={{ marginTop: 4 }}>
+              Not found: {importResult.unmatched.map((u) => u.name || u.email || u.member_id).filter(Boolean).join(', ')}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="section-title">Checked in ({data.checkins.length})</div>
+      {data.checkins.length === 0 ? (
+        <div className="empty-state">No one checked in yet.</div>
+      ) : (
+        data.checkins.map((c) => (
+          <div className="list-row" key={c.id}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, fontSize: 14 }}>{c.full_name}</div>
+              <div className="muted">
+                {c.member_id} · {new Date(c.checked_in_at).toLocaleString()}
+              </div>
+            </div>
+            <span className="badge-pill pill-voted">Checked in</span>
+          </div>
+        ))
+      )}
+
+      <div className="section-title">RSVPs</div>
       {data.rsvps.length === 0 ? (
         <div className="empty-state">No RSVPs yet.</div>
       ) : (

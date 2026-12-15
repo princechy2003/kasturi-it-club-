@@ -139,6 +139,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/admin/profile-options', label: 'Profile Lists', icon: ListChecks, roles: ['admin'] },
       { to: '/admin/settings', label: 'Club Settings', icon: Settings, roles: ['admin'] },
+      { to: '/admin/launch', label: 'Launch Page', icon: Rocket, roles: ['admin', 'president'] },
       { to: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText, roles: ['admin'] },
     ],
   },
