@@ -706,7 +706,23 @@ textarea:focus-visible {
   padding: 34px 28px 24px;
   box-shadow: 0 30px 70px rgba(3, 24, 28, 0.38);
   text-align: center;
+  overflow-wrap: break-word;
   animation: fade-up 0.35s ease both;
+}
+.maint-login-shell .auth-wrap {
+  /* Keep the login card below the fixed back button on short screens. */
+  padding-top: calc(76px + env(safe-area-inset-top, 0px));
+  align-items: flex-start;
+}
+.maint-back {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+  background: #fff;
 }
 .maint-badge {
   width: 72px;
@@ -808,6 +824,7 @@ textarea:focus-visible {
 }
 .maint-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;

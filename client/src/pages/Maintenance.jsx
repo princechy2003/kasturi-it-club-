@@ -32,12 +32,10 @@ export default function Maintenance({ site, onUnlocked }) {
 
   if (showLogin) {
     return (
-      <div>
-        <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 5 }}>
-          <button className="btn btn-sm btn-outline" style={{ background: '#fff' }} onClick={() => setShowLogin(false)}>
-            ← Back to launch page
-          </button>
-        </div>
+      <div className="maint-login-shell">
+        <button type="button" className="btn btn-sm btn-outline maint-back" onClick={() => setShowLogin(false)}>
+          ← Back to launch page
+        </button>
         <Login />
       </div>
     );
@@ -69,7 +67,7 @@ export default function Maintenance({ site, onUnlocked }) {
                 id="maint-code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="Enter preview code"
+                placeholder="Preview code"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}

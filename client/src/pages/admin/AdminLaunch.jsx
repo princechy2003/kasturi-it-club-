@@ -5,7 +5,7 @@ import { normalizePreviewCode } from '../../utils/previewCode.js';
 
 export default function AdminLaunch() {
   const [form, setForm] = useState(null);
-  const [initialMode, setInitialMode] = useState(false);
+  const [saved, setSaved] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,13 +16,14 @@ export default function AdminLaunch() {
     api
       .get('/admin/launch')
       .then((d) => {
-        setForm({
+        const next = {
           maintenance_mode: !!d.maintenance_mode,
           maintenance_title: d.maintenance_title || '',
           maintenance_message: d.maintenance_message || '',
           preview_code: d.preview_code || '',
-        });
-        setInitialMode(!!d.maintenance_mode);
+        };
+        setForm(next);
+        setSaved(next);
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -33,11 +34,11 @@ export default function AdminLaunch() {
     setSuccess('');
     try {
       await api.put('/admin/launch', form);
-      setInitialMode(form.maintenance_mode);
+      setSaved({ ...form });
       setSuccess(
         form.maintenance_mode
-          ? 'Maintenance mode is ON. Visitors now see the launch page.'
-          : 'Maintenance mode is OFF. The site is live for everyone.'
+          ? 'Saved. Visitors now see the launch page.'
+          : 'Saved. The site is live for everyone.'
       );
     } catch (err) {
       setError(err.message);
@@ -60,7 +61,13 @@ export default function AdminLaunch() {
   if (!form) return <Loading />;
 
   const previewReady = !!normalizePreviewCode(form.preview_code);
-  const unsaved = initialMode !== form.maintenance_mode;
+  const modeChanged = !!saved && saved.maintenance_mode !== form.maintenance_mode;
+  const unsaved =
+    !!saved &&
+    (modeChanged ||
+      saved.maintenance_title !== form.maintenance_title ||
+      saved.maintenance_message !== form.maintenance_message ||
+      saved.preview_code !== form.preview_code);
 
   return (
     <div>
@@ -119,7 +126,7 @@ export default function AdminLaunch() {
 
         <div className="card launch-card">
           <h3>Preview mode</h3>
-          <p className="muted">A preview code lets officers open the site while maintenance mode is on.</p>
+          <p className="muted">People with the preview code can open the site while maintenance mode is on.</p>
           <div className="field">
             <label>Preview code</label>
             <div className="launch-code-row">
@@ -147,8 +154,8 @@ export default function AdminLaunch() {
           </div>
           <div className={'launch-preview-status' + (previewReady ? ' ready' : '')}>
             {previewReady
-              ? 'Preview mode is ready. The code check ignores letter case.'
-              : 'Add a preview code to turn preview mode on.'}
+              ? 'Preview mode is ready. The code works in any letter case.'
+              : 'Add a preview code, then save, to turn preview mode on.'}
           </div>
         </div>
       </div>
@@ -159,7 +166,9 @@ export default function AdminLaunch() {
         </button>
         {unsaved && (
           <span className="muted" style={{ fontSize: 13 }}>
-            Unsaved change: maintenance mode will be {form.maintenance_mode ? 'ON' : 'OFF'} after you save.
+            {modeChanged
+              ? `Unsaved changes. Maintenance mode will be ${form.maintenance_mode ? 'ON' : 'OFF'} after you save.`
+              : 'Unsaved changes. Save to apply them.'}
           </span>
         )}
       </div>
