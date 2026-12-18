@@ -39,7 +39,7 @@ export default function Login() {
 
         <form onSubmit={onSubmit}>
           <div className="field">
-            <label>Username or Email</label>
+            <label>Username, Email or Member ID</label>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}

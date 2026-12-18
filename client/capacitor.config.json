@@ -1,0 +1,18 @@
+{
+  "appId": "club.itcore.app",
+  "appName": "IT Core",
+  "webDir": "dist",
+  "server": {
+    "url": "https://kitc.kasturicollege.com/portal/",
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_itcore",
+      "iconColor": "#0a4f4f"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

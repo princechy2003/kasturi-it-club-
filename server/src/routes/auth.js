@@ -42,16 +42,13 @@ const upload = multer({
 async function findUserByUsernameOrEmail(identifier) {
   identifier = identifier.trim();
   if (!identifier) return null;
-  let rows;
-  if (identifier.includes('@')) {
-    [rows] = await pool.query(
-      `SELECT u.* FROM users u JOIN user_profiles p ON p.user_id = u.id
-       WHERE LOWER(p.email) = LOWER(?) LIMIT 1`,
-      [identifier]
-    );
-  } else {
-    [rows] = await pool.query('SELECT * FROM users WHERE username = ? LIMIT 1', [identifier]);
-  }
+  const [rows] = await pool.query(
+    `SELECT u.* FROM users u
+     LEFT JOIN user_profiles p ON p.user_id = u.id
+     WHERE LOWER(u.email) = LOWER(?) OR u.username = ? OR UPPER(p.member_id) = UPPER(?)
+     LIMIT 1`,
+    [identifier, identifier, identifier]
+  );
   return rows[0] || null;
 }
 
@@ -124,7 +121,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
         if (feeTypeRows[0]) {
           await conn.query(
             `INSERT INTO member_fees (user_id, fee_type_id, amount, status) VALUES (?, ?, ?, 'pending')`,
-            [userId, feeTypeRows[0].id, feeTypeRows[0].default_amount || 0]
+            [userId, feeTypeRows[0].id, feeTypeRows[0].default_amount ?? 150]
           );
         }
 
@@ -171,6 +168,9 @@ router.post('/login', authLimiter, async (req, res, next) => {
       const token = signSession(user.id);
       setSessionCookie(res, token);
       const member = await loadMember(user.id);
+      if (!member) {
+        return res.status(403).json({ error: 'Your account is not ready yet. Please contact a club admin.' });
+      }
       // Only staff logins are worth an audit trail entry — logging
       // every member login would just be noise in the admin log.
       if (member.roles.some((r) => r !== 'member')) {

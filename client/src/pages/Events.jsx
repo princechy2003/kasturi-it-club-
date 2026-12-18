@@ -54,7 +54,7 @@ export default function Events() {
             {ev.category_name ? ` · ${ev.category_name}` : ''}
             {ev.location ? ` · ${ev.location}` : ev.event_type !== 'physical' ? ` · ${ev.event_type === 'hybrid' ? 'Hybrid' : 'Online'}` : ''}
           </p>
-          {ev.description && <p style={{ fontSize: 13.5, margin: '0 0 10px' }}>{ev.description}</p>}
+          {ev.description && <p style={{ fontSize: 13.5, margin: '0 0 10px', whiteSpace: 'pre-line' }}>{ev.description}</p>}
           {ev.fee_amount != null && <p className="muted" style={{ margin: '0 0 8px', fontSize: 13 }}>Registration fee: ₹{Number(ev.fee_amount).toFixed(2)}</p>}
           {ev.registration_deadline && !ev.registration_closed && (
             <p className="muted" style={{ margin: '0 0 8px', fontSize: 12 }}>
@@ -64,6 +64,11 @@ export default function Events() {
 
           {ev.checked_in ? (
             <span className="badge-pill pill-voted">✅ Checked in</span>
+          ) : ev.status === 'published' && ev.event_ended ? (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              {ev.my_status === 'going' && <span className="badge-pill pill-open">You were going</span>}
+              <span className="muted">Event ended</span>
+            </div>
           ) : ev.status === 'published' ? (
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               {ev.my_status === 'going' && <span className="badge-pill pill-open">You're going</span>}

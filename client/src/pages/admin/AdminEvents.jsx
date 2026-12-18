@@ -67,8 +67,8 @@ export default function AdminEvents() {
           <div className="empty-state">No events yet.</div>
         ) : (
           events.map((ev) => (
-            <div className="list-row" key={ev.id}>
-              <div style={{ flex: 1 }}>
+            <div className="list-row admin-event-row" key={ev.id}>
+              <div className="admin-event-main">
                 <div style={{ fontWeight: 600, fontSize: 14 }}>
                   {ev.title} {ev.category_name && <span className="muted">· {ev.category_name}</span>}
                 </div>

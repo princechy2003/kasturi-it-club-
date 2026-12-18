@@ -1080,8 +1080,11 @@ CREATE TABLE IF NOT EXISTS letters (
 
 -- Starter fee types — admin/treasurer can rename, deactivate, or add more from admin/fees.php.
 INSERT INTO fee_types (name, description, default_amount)
-SELECT * FROM (SELECT 'Registration Fee' AS name, 'One-time fee on joining the club' AS description, NULL AS default_amount) AS tmp
+SELECT * FROM (SELECT 'Registration Fee' AS name, 'One-time fee on joining the club' AS description, 150.00 AS default_amount) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM fee_types WHERE name = 'Registration Fee');
+
+UPDATE fee_types SET default_amount = 150.00
+WHERE name = 'Registration Fee' AND (default_amount IS NULL OR default_amount = 0);
 
 INSERT INTO fee_types (name, description, default_amount)
 SELECT * FROM (SELECT 'Badge Fee', 'Charged when a badge with a physical/printed cost is awarded', NULL) AS tmp

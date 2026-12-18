@@ -280,6 +280,12 @@ a { color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .list-row:last-child { border-bottom: none; }
+.admin-event-main { flex: 1; min-width: 0; }
+@media (max-width: 559px) {
+  .list-row { flex-wrap: wrap; row-gap: 8px; }
+  .list-row > * { min-width: 0; }
+  .admin-event-main { flex-basis: 100%; }
+}
 
 .avatar {
   width: 42px;
